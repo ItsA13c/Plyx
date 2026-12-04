@@ -180,6 +180,7 @@ final class HardwareInputManager {
 
     /// Opens the iOS Game Controller Home Button settings page on iOS 27+ (or app settings fallback).
     func openHomeButtonSettings() {
+#if !PLYX_NO_IOS27_SDK
         if #available(iOS 27.0, *), !GCController.controllers().isEmpty {
             let manager = ensureHomeButtonSettingsManager()
             do {
@@ -187,6 +188,7 @@ final class HardwareInputManager {
                 return
             } catch {}
         }
+#endif
         if let url = URL(string: UIApplication.openSettingsURLString) {
             UIApplication.shared.open(url)
         }
@@ -288,6 +290,7 @@ final class HardwareInputManager {
         }
     }
 
+#if !PLYX_NO_IOS27_SDK
     @available(iOS 27.0, *)
     private func ensureHomeButtonSettingsManager() -> GCControllerHomeButtonSettingsManager {
         if let existing = homeSettingsManagerBox as? GCControllerHomeButtonSettingsManager {
@@ -297,12 +300,14 @@ final class HardwareInputManager {
         homeSettingsManagerBox = manager
         return manager
     }
+#endif
 
     private func refreshHomeButtonSettings() {
         guard !GCController.controllers().isEmpty else {
             homeButtonRoutingStatus = .noController
             return
         }
+#if !PLYX_NO_IOS27_SDK
         if #available(iOS 27.0, *) {
             let manager = ensureHomeButtonSettingsManager()
             do {
@@ -334,6 +339,9 @@ final class HardwareInputManager {
         } else {
             homeButtonRoutingStatus = .unavailable
         }
+#else
+        homeButtonRoutingStatus = .unavailable
+#endif
     }
 
     private func activeExtendedController() -> GCController? {
