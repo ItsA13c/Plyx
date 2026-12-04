@@ -1,0 +1,3 @@
+[submodule "Packages/PlyxMoonlight/Vendor/moonlight-common-c"]
+	path = Packages/PlyxMoonlight/Vendor/moonlight-common-c
+	url = https://github.com/moonlight-stream/moonlight-common-c.git

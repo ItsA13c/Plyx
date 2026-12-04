@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-Stream Settings + Leave Proposal</title>
+<style>
+:root{
+  --black:#17181B; --surface:#202227; --elev:#2B2E35; --rule:rgba(255,255,255,.07);
+  --ink:#F1F2F5; --muted:#9499A4; --teal:#3FB6C9; --del:#F06454;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:44px 0 12px;display:flex;gap:10px;align-items:baseline}
+h2 .n{color:var(--teal)}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+p,li{color:#C9CCD3}
+.lede{color:var(--muted);max-width:760px}
+ul{padding-left:20px;margin:6px 0} li{margin:4px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:780px){.cols{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:16px}
+.muted{color:var(--muted)} .small{font-size:12px}
+code{background:var(--elev);padding:1px 5px;border-radius:5px;font-size:12px}
+.stage{position:relative;height:420px;border-radius:22px;overflow:hidden;border:1px solid var(--rule);
+  background:linear-gradient(160deg,#2f4f5f,#1d3340 50%,#0f1c24)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.38)}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:316px;max-width:100%;background:rgba(32,34,39,.97);display:flex;flex-direction:column}
+.dh{padding:14px 14px 6px} .dh b{font-size:15px} .dh div{font-size:11px;color:var(--muted)}
+.back{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:14px 14px 6px}
+.back span{color:var(--teal);font-size:20px;line-height:1}
+.scroll{flex:1;overflow:auto;padding:4px 14px}
+.r{background:var(--elev);border-radius:11px;padding:9px 11px;margin-bottom:6px;display:flex;align-items:center;gap:8px;font-size:12.5px}
+.sp{flex:1}
+.nav{outline:2px solid var(--teal);outline-offset:1px}
+.nav small{display:block;color:var(--muted);font-size:10.5px}
+.chev{color:var(--muted);font-size:18px}
+.seg{display:flex;background:var(--black);border-radius:9px;padding:2px;gap:2px}
+.seg span{padding:4px 8px;border-radius:7px;font-size:11px;font-weight:600;color:var(--muted)}
+.seg span.on{background:var(--teal);color:#06181c}
+.step{display:flex;align-items:center;gap:8px;font-weight:600}
+.step i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--black);display:grid;place-items:center;color:var(--muted)}
+.tog{width:34px;height:20px;border-radius:99px;background:var(--black);position:relative;flex:none}
+.tog.on{background:var(--teal)}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tog.on::after{left:16px}
+.apply{background:var(--teal);color:#06181c;font-weight:700;text-align:center;border-radius:11px;padding:9px;font-size:12.5px;margin:4px 0 6px}
+.note{font-size:10.5px;color:var(--muted);margin:0 2px 8px}
+.foot{padding:12px 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fb{border-radius:11px;padding:10px;text-align:center;font-weight:600;font-size:12.5px;background:rgba(23,24,27,.55)}
+.fb.end{color:var(--del)}
+.toast{position:absolute;left:16px;top:16px;background:rgba(0,0,0,.72);border-radius:10px;padding:7px 11px;font-size:11.5px}
+.hero{height:170px;border-radius:14px;background:linear-gradient(160deg,#3b6b3a,#2b5d73 55%,#163848);display:flex;align-items:flex-end;padding:14px;font:900 26px/1 "Arial Black",Impact,sans-serif;color:#E9C23A}
+.dock{margin-top:-24px;position:relative;background:rgba(32,34,39,.96);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.play{background:var(--teal);color:#06181c;border-radius:12px;padding:8px 16px;font-weight:700}
+.play small{display:block;font-weight:600;font-size:11px;opacity:.8}
+</style>
+</head>
+<body>
+<main>
+<h1>Mid-stream video settings + leave without ending the game</h1>
+<p class="lede">These changes only apply to CellWarp streams. The Moonlight and GeForce NOW overlays don't change.</p>
+
+<h2><span class="n">1</span> Stream settings submenu</h2>
+<div class="cols">
+  <div class="stage">
+    <div class="scrim"></div>
+    <div class="drawer">
+      <div class="dh"><b>Elden Ring</b><div>CellWarp · desktop</div></div>
+      <div class="scroll">
+        <div class="r nav"><div>Stream settings<small>1080p · 60 fps · 15 Mbps · HDR</small></div><span class="sp"></span><span class="chev">›</span></div>
+        <div class="r">Gyro aiming<span class="sp"></span><div class="tog on"></div></div>
+        <div class="r">Show stats<span class="sp"></span><div class="tog on"></div></div>
+        <div class="r muted">… existing rows unchanged …</div>
+      </div>
+      <div class="foot">
+        <div class="fb">Leave</div>
+        <div class="fb end">End session</div>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="scrim"></div>
+    <div class="toast">Applied · 1080p · 60 fps · 15 Mbps · HDR</div>
+    <div class="drawer">
+      <div class="back"><span>‹</span> Stream settings</div>
+      <div class="scroll">
+        <div class="r">Resolution<span class="sp"></span><div class="seg"><span>720p</span><span>864p</span><span class="on">1080p</span></div></div>
+        <div class="r">Frame rate<span class="sp"></span><div class="seg"><span>30</span><span class="on">60</span><span>120</span></div></div>
+        <div class="r">Bitrate<span class="sp"></span><div class="step"><i>−</i>15 Mbps<i>+</i></div></div>
+        <div class="r">HDR<span class="sp"></span><div class="tog on"></div></div>
+        <div class="apply">Apply</div>
+        <div class="note">The picture freezes briefly while it applies. Switching HDR takes about a second.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-top:18px">
+  <ul>
+    <li>A single <b>Stream settings ›</b> row at the top of the drawer shows the current values and opens the submenu inside the drawer. ‹ or the B button goes back. Everything works with a controller.</li>
+    <li>Changes take effect only when you press <b>Apply</b>, which calls <code>cw_session_reoffer_video</code>. The rows and the toast show what the host accepted, not what you asked for.</li>
+    <li>Changes apply to this session only. Your saved CellWarp defaults stay as they are.</li>
+    <li>The <b>HDR</b> row only appears when the host reports <code>hdr_capable</code>.</li>
+    <li>Bitrate goes in steps: 3, 6, 10, 15, 20, 30, 40 and 50 Mbps.</li>
+    <li>Decoder: the VideoToolbox session is rebuilt whenever the VPS/SPS/PPS change. HDR decodes to 10-bit and displays as BT.2020 / PQ with EDR. The last frame stays on screen until the new keyframe arrives.</li>
+  </ul>
+</div>
+
+<h2><span class="n">2</span> Leave vs End</h2>
+<div class="cols">
+  <div class="card">
+    <h3>Drawer footer</h3>
+    <ul>
+      <li>The old <b>Resume</b> footer button is gone. Tapping outside the drawer, swiping it away or pressing B already closes it.</li>
+      <li><b>Leave</b> calls <code>cw_session_disconnect</code> and goes back to the game page. The game keeps running on the host.</li>
+      <li><b>End session</b> calls <code>cw_session_end</code>. It's the same as today's "Quit &amp; End".</li>
+    </ul>
+    <h3>Game page afterwards</h3>
+    <ul>
+      <li>While the host is still keeping the game, Play reads <b>Resume</b> and shows a countdown of the time left.</li>
+      <li>Resume reconnects. If the host reports <code>resumed</code>, the app skips launching the game. When the countdown runs out, the button goes back to <b>Play</b>.</li>
+      <li>The game page has no End button. You can only end the game from inside the stream.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="hero">ELDEN RING</div>
+    <div class="dock">
+      <div class="play">Resume<small>CellWarp · running · 4:32 left</small></div>
+      <span class="muted small">Controls: Standard</span>
+    </div>
+  </div>
+</div>
+</main>
+</body>
+</html>

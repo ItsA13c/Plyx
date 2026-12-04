@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls Rework Proposal</title>
+<style>
+:root{
+  --black:#17181B; --surface:#202227; --elev:#2B2E35; --rule:rgba(255,255,255,.07);
+  --ink:#F1F2F5; --muted:#9499A4; --accent:#7FD1FF; --gfn:#76B900; --teal:#3FB6C9; --warn:#F0A454; --del:#F06454;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:48px 0 4px;display:flex;gap:10px;align-items:baseline}
+h2 .n{color:var(--accent);font-variant-numeric:tabular-nums}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
+p,li{color:#C9CCD3}
+.lede{color:var(--muted);max-width:760px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:780px){.cols{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:16px}
+.was{border-left:3px solid var(--del)} .now{border-left:3px solid var(--accent)}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--elev);color:var(--muted)}
+.screen{background:var(--black);border-radius:20px;padding:14px;border:1px solid var(--rule);overflow:hidden}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.btn{border-radius:12px;padding:9px 14px;background:var(--elev);font-weight:600;font-size:13px;white-space:nowrap}
+.pill{border-radius:99px;padding:5px 11px;background:var(--elev);font-size:12px;font-weight:600;white-space:nowrap}
+.muted{color:var(--muted)} .small{font-size:12px} .tiny{font-size:11px}
+.acc{color:var(--accent)}
+.focus{outline:2px solid var(--accent);outline-offset:2px}
+/* dock mock */
+.hero{height:180px;border-radius:14px;background:linear-gradient(160deg,#3b6b3a,#2b5d73 55%,#163848);position:relative;display:flex;align-items:flex-end;padding:14px}
+.logo{font:900 30px/0.9 "Arial Black",Impact,sans-serif;color:#E9C23A;text-shadow:0 2px 0 #7a5a00}
+.dock{margin-top:-28px;position:relative;background:rgba(32,34,39,.96);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.play{background:var(--gfn);color:#0d1400;border-radius:12px;padding:8px 16px;display:flex;align-items:center;gap:10px;font-weight:700}
+.play small{display:block;font-weight:600;font-size:11px;opacity:.8}
+.src{display:flex;background:var(--black);border-radius:12px;padding:3px;gap:2px}
+.src span{padding:6px 10px;border-radius:9px;font-size:12px;font-weight:600;color:var(--muted)}
+.src span.on{background:var(--elev);color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:8px;background:var(--elev);border-radius:12px;padding:6px 12px}
+.ctl b{font-size:13px} .ctl i{font-style:normal;font-size:10px;color:var(--muted);display:block}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
+/* settings mock */
+.set{display:grid;grid-template-columns:170px 1fr;gap:12px}
+.side div{padding:8px 10px;border-radius:10px;font-size:13px;color:var(--muted);display:flex;gap:8px}
+.side div.on{background:var(--elev);color:var(--ink);font-weight:600}
+.grp{background:var(--surface);border-radius:14px;padding:12px;margin-bottom:10px}
+.grp .t{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.li{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:10px}
+.li+.li{border-top:1px solid var(--rule)}
+/* remap mock */
+.map{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.m{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:10px;padding:7px 10px;font-size:12.5px}
+.m .k{width:34px;text-align:center;font-weight:700;background:var(--elev);border-radius:7px;padding:2px 0;font-size:11px}
+.m .arr{color:var(--muted)}
+.m.changed{box-shadow:inset 3px 0 0 var(--warn)}
+.m.changed .out{color:var(--warn);font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs span{padding:6px 12px;border-radius:99px;background:var(--surface);font-size:12px;font-weight:600;color:var(--muted)}
+.tabs span.on{background:var(--elev);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.q{background:var(--surface);border-radius:14px;padding:14px 16px;margin:10px 0}
+.q b{color:var(--ink)}
+.q .opt{color:var(--muted);font-size:13px;margin-top:4px}
+code{background:var(--elev);padding:1px 6px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Controls, Settings &amp; Game Overview — proposal</h1>
+<p class="lede">Nothing coded yet. Four changes, each with a picture of what it would look like. Questions for you are at the end. Reply with numbers ("yes to 1 and 3, tweak 2: …").</p>
+
+<!-- 1 -->
+<h2><span class="n">1</span>One default profile: a plain controller</h2>
+<div class="cols">
+  <div class="card was"><span class="tag">Today</span>
+    <ul>
+      <li>Four built-in gyro presets (Universal FPS, DOOM, Always-On + Ratchet, Moonlight DS4). Your global default is one of them — it starts as <b>Universal FPS</b>, so gyro is on everywhere.</li>
+      <li>DOOM Eternal is silently given its own preset on first launch.</li>
+      <li>There's <b>no button remapping at all</b> — only "which button turns gyro on".</li>
+    </ul>
+  </div>
+  <div class="card now"><span class="tag">Proposed</span>
+    <ul>
+      <li>Delete all four presets and the DOOM seed. One built-in profile: <b>Standard</b> — every input goes straight through, gyro off, stock deadzones.</li>
+      <li>You can edit Standard (it's your default). There's always a "Reset to stock" button.</li>
+      <li>Your current setup gets migrated, not lost: if your saved default or any game override isn't stock, it's kept as a custom profile named after it.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 2 -->
+<h2><span class="n">2</span>Rebind anything, anywhere</h2>
+<p class="lede">A new <b>Buttons</b> tab becomes the first tab of the controller editor. Every physical input appears in a list; select one, press A, choose what it does. Changed rows are highlighted so you can see what's different from a plain controller.</p>
+<div class="screen">
+  <div class="row" style="margin-bottom:12px"><b>High On Life</b><span class="muted small">· own profile</span><span class="sp"></span><span class="pill">Reset to Standard</span><span class="pill">Done</span></div>
+  <div class="tabs"><span class="on">Buttons</span><span>Sticks</span><span>Triggers</span><span>Gyro</span><span>Profile</span></div>
+  <div class="map">
+    <div class="m"><span class="k">A</span><span class="arr">→</span><span class="out">A</span></div>
+    <div class="m"><span class="k">LB</span><span class="arr">→</span><span class="out">LB</span></div>
+    <div class="m changed"><span class="k">B</span><span class="arr">→</span><span class="out">Y</span></div>
+    <div class="m changed"><span class="k">RB</span><span class="arr">→</span><span class="out">Gyro (hold)</span></div>
+    <div class="m changed"><span class="k">Y</span><span class="arr">→</span><span class="out">B</span></div>
+    <div class="m"><span class="k">LT</span><span class="arr">→</span><span class="out">LT</span></div>
+    <div class="m"><span class="k">X</span><span class="arr">→</span><span class="out">X</span></div>
+    <div class="m changed"><span class="k">L3</span><span class="arr">→</span><span class="out">Nothing</span></div>
+    <div class="m"><span class="k">D↑</span><span class="arr">→</span><span class="out">D-pad Up</span></div>
+    <div class="m"><span class="k">R3</span><span class="arr">→</span><span class="out">R3</span></div>
+  </div>
+  <p class="small muted" style="margin:12px 0 0">Press any button on the controller to jump to its row.</p>
+</div>
+<h3>What a button can be set to</h3>
+<ul>
+  <li>Any controller button or trigger, or <b>Nothing</b> (disable it).</li>
+  <li><b>Gyro actions</b>: Gyro (hold), Gyro (toggle), Gyro off while held (ratchet), Recenter gyro. Today's "activation mode" setting becomes just these bindings, so gyro can sit on any button, not a fixed list of four.</li>
+  <li>Sticks: swap left/right, invert each axis. Triggers: keep the soft-pull/full-pull split, which can then bind gyro to the soft pull.</li>
+  <li>Keyboard and mouse outputs (for Moonlight/CellWarp) — <i>see question C</i>.</li>
+</ul>
+<p class="small muted">The Gyro tab gets a master on/off switch at the top. With gyro off, its tuning controls are hidden.</p>
+
+<!-- 3 -->
+<h2><span class="n">3</span>Per-game profiles you can reach in one press</h2>
+<div class="cols">
+  <div class="card was"><span class="tag">Today</span>
+    <ul>
+      <li>Only an unlabeled controller icon on the game page. Which game has an override is only shown in the dock as "Gyro: &lt;name&gt;".</li>
+      <li>Saved profiles exist in the data model but there's no screen to manage them.</li>
+    </ul>
+  </div>
+  <div class="card now"><span class="tag">Proposed</span>
+    <ul>
+      <li>The game page shows a labeled <b>Controls</b> button: "Standard" or "High On Life". Press it for a small menu: <i>Edit for this game</i> · <i>Use Standard</i> · <i>Use saved profile…</i></li>
+      <li>"Edit for this game" opens the editor on a copy of Standard, so you never edit the default by accident.</li>
+      <li>The in-stream menu (Guide/Menu button) shows the same profile name with an Edit button.</li>
+      <li>Settings → Controls lists every game that has its own profile, so you can see and reset them all in one place.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 4 -->
+<h2><span class="n">4</span>Game overview dock</h2>
+<p class="lede">Problems in your screenshot: three Play buttons in three different styles; "GeForce NOW" wraps onto two lines; "CellWarp ·…" is cut off; "Played —" takes space while saying nothing; the controller button has no label.</p>
+<div class="screen">
+  <div class="hero"><div class="logo">HIGH<br>ON LIFE</div></div>
+  <div class="dock">
+    <div class="play focus">▶<div>Play<small>GeForce NOW</small></div></div>
+    <div class="src"><span class="on">GFN</span><span>☾ lil-timmy</span><span>⟟ CellWarp</span></div>
+    <span class="sp"></span>
+    <div class="ctl"><span>🎮</span><div><i>Controls</i><b>High On Life</b></div><span class="dot" title="custom"></span></div>
+    <div class="btn">ⓘ</div>
+  </div>
+</div>
+<ul style="margin-top:12px">
+  <li><b>One Play button</b> for the selected source. A compact source switcher sits beside it (LB/RB with the controller). It remembers the last source you used for each game.</li>
+  <li>Each source keeps its color only as the Play button's color (green GFN, teal CellWarp, neutral Moonlight), so the dock doesn't have three competing bright blocks.</li>
+  <li>Stats (Played, Main Story) are shown only when they have a value, and they move into the ⓘ drawer to give the dock room.</li>
+  <li>If a game has only one source, the switcher is hidden.</li>
+</ul>
+
+<!-- 5 -->
+<h2><span class="n">5</span>Settings reorganized</h2>
+<div class="cols">
+  <div class="card was"><span class="tag">Today · 6 sections</span>
+    <ul class="small">
+      <li>Library &amp; GFN — mixes the home filter, GFN sign-in and GFN game list</li>
+      <li>Moonlight PC</li>
+      <li>CellWarp PC — also contains CellWarp's resolution/FPS</li>
+      <li>Controller — status, guide button, and the 4 presets</li>
+      <li>Video &amp; Audio — Moonlight only, plus the trackpad setting</li>
+      <li>Artwork &amp; Theme</li>
+    </ul>
+    <p class="small muted">Stream quality settings are in two places, and touch settings sit under Video.</p>
+  </div>
+  <div class="card now"><span class="tag">Proposed · 5 sections</span>
+    <div class="set" style="margin-top:6px">
+      <div class="side">
+        <div>▦ Library</div>
+        <div>⇆ Sources</div>
+        <div class="on">🎮 Controls</div>
+        <div>▭ Streaming</div>
+        <div>✎ Appearance</div>
+      </div>
+      <div>
+        <div class="grp"><div class="t">Controller</div>
+          <div class="li"><span class="dot"></span><span class="small">Xbox Wireless Controller</span><span class="sp"></span><span class="tiny muted">Guide button: OK</span></div>
+        </div>
+        <div class="grp"><div class="t">Default profile</div>
+          <div class="li"><b class="small">Standard</b><span class="sp"></span><span class="pill">Edit</span></div>
+        </div>
+        <div class="grp"><div class="t">Game profiles (2)</div>
+          <div class="li small">High On Life<span class="sp"></span><span class="tiny muted">3 remaps · gyro on RB</span></div>
+          <div class="li small">DOOM Eternal<span class="sp"></span><span class="tiny muted">gyro on LT soft-pull</span></div>
+        </div>
+        <div class="grp"><div class="t">Saved profiles</div>
+          <div class="li small">Shooter (gyro)<span class="sp"></span><span class="pill">Import</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<table style="margin-top:14px">
+  <tr><th>Section</th><th>What goes in it</th></tr>
+  <tr><td><b>Library</b></td><td>Home filter, which sources appear in the library, SteamGridDB artwork</td></tr>
+  <tr><td><b>Sources</b></td><td>GeForce NOW account + added games · Moonlight hosts (paired, LAN, manual IP) · CellWarp hosts. Connections only.</td></tr>
+  <tr><td><b>Controls</b></td><td>Connected controller + guide button routing · default profile · game profiles · saved profiles (import/export)</td></tr>
+  <tr><td><b>Streaming</b></td><td>Quality per source in one place (Moonlight res/FPS/bitrate/HDR, CellWarp res/FPS, GFN fill-screen) · touch trackpad · rumble fallback</td></tr>
+  <tr><td><b>Appearance</b></td><td>Accent color (and the menu sounds setting, if there is one)</td></tr>
+</table>
+
+<!-- Q -->
+<h2><span class="n">?</span>Questions for you</h2>
+<div class="q"><b>A. Game profiles: copy or link?</b>
+  <div class="opt">Copy (my pick): editing a game's profile only affects that game, which is simplest. Link: a game points to a saved profile like "Shooter", and editing Shooter changes every game that uses it.</div></div>
+<div class="q"><b>B. Gyro in Standard: off?</b>
+  <div class="opt">I'd ship Standard with gyro off, so it really is a plain controller. You turn gyro on per game, or in Standard if you want it everywhere.</div></div>
+<div class="q"><b>C. Remap targets: controller only, or also keyboard and mouse?</b>
+  <div class="opt">Controller-only works on all three sources. Keyboard/mouse keys would work on Moonlight and CellWarp only, since GFN gets a virtual gamepad. That's more work; I'd do it in a later pass.</div></div>
+<div class="q"><b>D. Play button: one button with a source switcher (shown above), or keep separate buttons with a matching style?</b>
+  <div class="opt">Separate buttons are fine with 1–2 sources but don't fit when a game has all three.</div></div>
+<div class="q"><b>E. Shift layers / combos?</b>
+  <div class="opt">For example, "hold LB → face buttons become D-pad". It's powerful but adds a lot of UI. I'd leave it out unless you want it now.</div></div>
+</main>
+</body>
+</html>

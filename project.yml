@@ -1,0 +1,59 @@
+name: Plyx
+options:
+  bundleIdPrefix: com.plyx
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: true
+
+packages:
+  PlyxInputEngine:
+    path: Packages/PlyxInputEngine
+  PlyxProfiles:
+    path: Packages/PlyxProfiles
+  PlyxMetadata:
+    path: Packages/PlyxMetadata
+  PlyxGFN:
+    path: Packages/PlyxGFN
+  PlyxMoonlight:
+    path: Packages/PlyxMoonlight
+  PlyxCellWarp:
+    path: Packages/PlyxCellWarp
+
+targets:
+  Plyx:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.plyx.app
+        PRODUCT_NAME: Plyx
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.10"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: R86V62U757
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: App/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Plyx
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UIStatusBarHidden: YES
+        INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone: YES
+        INFOPLIST_KEY_GCSupportsControllerUserInteraction: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.games"
+        INFOPLIST_KEY_NSMotionUsageDescription: "Plyx uses the iPhone gyroscope and accelerometer for optional gyro aiming in streamed games."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Plyx finds and streams from your gaming PCs (Sunshine and CellWarp hosts) on your local network."
+    dependencies:
+      - package: PlyxInputEngine
+      - package: PlyxProfiles
+      - package: PlyxMetadata
+      - package: PlyxGFN
+      - package: PlyxMoonlight
+      - package: PlyxCellWarp

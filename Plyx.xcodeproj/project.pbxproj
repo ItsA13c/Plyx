@@ -1,0 +1,598 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		18B9ABBE095D11B0D1B8F137 /* StreamKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1162FA4C798D47389F342182 /* StreamKeyboard.swift */; };
+		1AF419FC23FFC4D3E82A7CA8 /* PlyxCellWarp in Frameworks */ = {isa = PBXBuildFile; productRef = 2878430C7C5161AA6B483BAF /* PlyxCellWarp */; };
+		28925C1D08A8219ABBBEDE51 /* InStreamTuningHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904AEA5D903A531970F79FF4 /* InStreamTuningHUDView.swift */; };
+		29BBA7EE8C8BBF6D2958B614 /* CellWarpStreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178C5DF7E74D4FDD9D893180 /* CellWarpStreamView.swift */; };
+		2A83E7F61669D28711530E79 /* GFNStreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBDC113ABE7A1568FF0AC23 /* GFNStreamView.swift */; };
+		34B7E5A3B8CABCF52FB434DE /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98585F2E77EB19A9C8183EE /* AppStore.swift */; };
+		3556332D2AF216DAE5B69681 /* HardwareInputManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82E8D18ECDD88E91893F9A80 /* HardwareInputManager.swift */; };
+		35AEE1C259D1352FC58E6CD6 /* MoonlightTrackpadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA898675A02655D5304360E0 /* MoonlightTrackpadView.swift */; };
+		4932C925FC6A61B32D002EE6 /* PlyxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C2432708AEB71B4BC76CB9 /* PlyxApp.swift */; };
+		498A27649D5D1614B3F38396 /* SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C6D179B4D3AB65270AEFA55 /* SettingsSheetView.swift */; };
+		6F9683F0FE2775B0F7F1E073 /* ArtworkImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFFFB6E30EFA3F9C82D82F56 /* ArtworkImageCache.swift */; };
+		735E00BD94ACA12174154CE4 /* GenericControllerDiagramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D532243B5A4759AADD5F9E22 /* GenericControllerDiagramView.swift */; };
+		753E4C7DB2D5DB060B615E9A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DF65DCC3C129232454AC2C57 /* Assets.xcassets */; };
+		7546046279C3E1813AEF78E3 /* MoonlightStreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23763FDB48AD342C3A5767BA /* MoonlightStreamView.swift */; };
+		81D3B35F7C7A30A02530245E /* ConsoleHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60256D4C142E93BEBF0779 /* ConsoleHomeView.swift */; };
+		8CCF78559E6628FA6E8E3409 /* PlyxGFN in Frameworks */ = {isa = PBXBuildFile; productRef = C6A486F342B3A9DB0283D0A5 /* PlyxGFN */; };
+		8F442FEC0D4296C7153C4A79 /* PlyxProfiles in Frameworks */ = {isa = PBXBuildFile; productRef = 03F0BE08A55B666FA1E91761 /* PlyxProfiles */; };
+		9912199E42349B839DCDCB97 /* PlyxInputEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 583149887A647EE7D91740E7 /* PlyxInputEngine */; };
+		9B931C4B87EF70BC3846D7AD /* OnboardingWizardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CBCEDD58E09B3CDB552F4A /* OnboardingWizardView.swift */; };
+		A33C88A3ED2710B9E630D354 /* ControllerConfiguratorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65288D818CFD8A662204967 /* ControllerConfiguratorView.swift */; };
+		C25F9146063D1856B1BFA10B /* ColorHex.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCBFE794440BDF45AFAE57E0 /* ColorHex.swift */; };
+		C3CA3B6368E9D1036BAA416A /* LayoutMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8894BA4F7ABA0D5486011913 /* LayoutMetrics.swift */; };
+		CC13DD3E06CA233FE88092B4 /* GameDetailCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E877624688C7059FB6D0E97B /* GameDetailCardView.swift */; };
+		D9C52A2AF9807B65BC392D40 /* PlyxMoonlight in Frameworks */ = {isa = PBXBuildFile; productRef = 78F204E82DE6443FC953A458 /* PlyxMoonlight */; };
+		DB105CA63F34631EE51D8FFE /* PlyxMetadata in Frameworks */ = {isa = PBXBuildFile; productRef = 4712AF730FA3F34787EE95CC /* PlyxMetadata */; };
+		FB523EA2F9C3019B7457EF39 /* GFNSignInAndCatalogSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2E00A0756F86A236EF24F05 /* GFNSignInAndCatalogSheet.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0154B99C7158EEE041B6CD1A /* Plyx.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Plyx.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		045B0E9EEE95A2A033405967 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		09C2432708AEB71B4BC76CB9 /* PlyxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlyxApp.swift; sourceTree = "<group>"; };
+		1162FA4C798D47389F342182 /* StreamKeyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamKeyboard.swift; sourceTree = "<group>"; };
+		178C5DF7E74D4FDD9D893180 /* CellWarpStreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CellWarpStreamView.swift; sourceTree = "<group>"; };
+		1E60256D4C142E93BEBF0779 /* ConsoleHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleHomeView.swift; sourceTree = "<group>"; };
+		23763FDB48AD342C3A5767BA /* MoonlightStreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonlightStreamView.swift; sourceTree = "<group>"; };
+		49CBCEDD58E09B3CDB552F4A /* OnboardingWizardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWizardView.swift; sourceTree = "<group>"; };
+		5EBDC113ABE7A1568FF0AC23 /* GFNStreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GFNStreamView.swift; sourceTree = "<group>"; };
+		619D295750FD63C5911C03B7 /* PlyxInputEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlyxInputEngine; path = Packages/PlyxInputEngine; sourceTree = SOURCE_ROOT; };
+		754B9DD0DC558D0860D0A4E5 /* PlyxCellWarp */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlyxCellWarp; path = Packages/PlyxCellWarp; sourceTree = SOURCE_ROOT; };
+		7C6D179B4D3AB65270AEFA55 /* SettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheetView.swift; sourceTree = "<group>"; };
+		82E8D18ECDD88E91893F9A80 /* HardwareInputManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareInputManager.swift; sourceTree = "<group>"; };
+		8894BA4F7ABA0D5486011913 /* LayoutMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutMetrics.swift; sourceTree = "<group>"; };
+		904AEA5D903A531970F79FF4 /* InStreamTuningHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InStreamTuningHUDView.swift; sourceTree = "<group>"; };
+		9332A4320D8563F514F0B193 /* PlyxProfiles */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlyxProfiles; path = Packages/PlyxProfiles; sourceTree = SOURCE_ROOT; };
+		A03368291FB04B6895133032 /* PlyxMetadata */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlyxMetadata; path = Packages/PlyxMetadata; sourceTree = SOURCE_ROOT; };
+		A65288D818CFD8A662204967 /* ControllerConfiguratorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerConfiguratorView.swift; sourceTree = "<group>"; };
+		AFFFB6E30EFA3F9C82D82F56 /* ArtworkImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkImageCache.swift; sourceTree = "<group>"; };
+		BCBFE794440BDF45AFAE57E0 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
+		CA898675A02655D5304360E0 /* MoonlightTrackpadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonlightTrackpadView.swift; sourceTree = "<group>"; };
+		D532243B5A4759AADD5F9E22 /* GenericControllerDiagramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenericControllerDiagramView.swift; sourceTree = "<group>"; };
+		DF65DCC3C129232454AC2C57 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E2E00A0756F86A236EF24F05 /* GFNSignInAndCatalogSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GFNSignInAndCatalogSheet.swift; sourceTree = "<group>"; };
+		E877624688C7059FB6D0E97B /* GameDetailCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameDetailCardView.swift; sourceTree = "<group>"; };
+		E98585F2E77EB19A9C8183EE /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		ED28495C5A08938398B43A17 /* PlyxMoonlight */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlyxMoonlight; path = Packages/PlyxMoonlight; sourceTree = SOURCE_ROOT; };
+		F3A22F93F0787633DC24C939 /* PlyxGFN */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlyxGFN; path = Packages/PlyxGFN; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BF05D134DD227252C167C8A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9912199E42349B839DCDCB97 /* PlyxInputEngine in Frameworks */,
+				8F442FEC0D4296C7153C4A79 /* PlyxProfiles in Frameworks */,
+				DB105CA63F34631EE51D8FFE /* PlyxMetadata in Frameworks */,
+				8CCF78559E6628FA6E8E3409 /* PlyxGFN in Frameworks */,
+				D9C52A2AF9807B65BC392D40 /* PlyxMoonlight in Frameworks */,
+				1AF419FC23FFC4D3E82A7CA8 /* PlyxCellWarp in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A3300305B536047396FD0C1 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				82E8D18ECDD88E91893F9A80 /* HardwareInputManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		0B573712A4B7AAF74AA236C4 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				7C6D179B4D3AB65270AEFA55 /* SettingsSheetView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		430825B2AC20F9D8B61E8A10 /* State */ = {
+			isa = PBXGroup;
+			children = (
+				E98585F2E77EB19A9C8183EE /* AppStore.swift */,
+			);
+			path = State;
+			sourceTree = "<group>";
+		};
+		4AE2B7DD22CEFB5516ECE750 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				49CBCEDD58E09B3CDB552F4A /* OnboardingWizardView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		52022FA8DFEBA2F6B1F95FF3 /* StreamHUD */ = {
+			isa = PBXGroup;
+			children = (
+				904AEA5D903A531970F79FF4 /* InStreamTuningHUDView.swift */,
+			);
+			path = StreamHUD;
+			sourceTree = "<group>";
+		};
+		54D28A87483CC02F566E2B7C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0154B99C7158EEE041B6CD1A /* Plyx.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5A872EC6C77D6DEB7C1837EE /* Sandbox */ = {
+			isa = PBXGroup;
+			children = (
+				A65288D818CFD8A662204967 /* ControllerConfiguratorView.swift */,
+				D532243B5A4759AADD5F9E22 /* GenericControllerDiagramView.swift */,
+			);
+			path = Sandbox;
+			sourceTree = "<group>";
+		};
+		660971883A298C187E7F1A7F /* GFN */ = {
+			isa = PBXGroup;
+			children = (
+				E2E00A0756F86A236EF24F05 /* GFNSignInAndCatalogSheet.swift */,
+			);
+			path = GFN;
+			sourceTree = "<group>";
+		};
+		7EF2D81EF392995BA33D30A1 /* Streaming */ = {
+			isa = PBXGroup;
+			children = (
+				178C5DF7E74D4FDD9D893180 /* CellWarpStreamView.swift */,
+				5EBDC113ABE7A1568FF0AC23 /* GFNStreamView.swift */,
+				23763FDB48AD342C3A5767BA /* MoonlightStreamView.swift */,
+				CA898675A02655D5304360E0 /* MoonlightTrackpadView.swift */,
+				1162FA4C798D47389F342182 /* StreamKeyboard.swift */,
+			);
+			path = Streaming;
+			sourceTree = "<group>";
+		};
+		823DAE7DBFFE041FFF65E97A /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				AFFFB6E30EFA3F9C82D82F56 /* ArtworkImageCache.swift */,
+				BCBFE794440BDF45AFAE57E0 /* ColorHex.swift */,
+				8894BA4F7ABA0D5486011913 /* LayoutMetrics.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		8AD0FF7875BC8037E3F3983C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				DF65DCC3C129232454AC2C57 /* Assets.xcassets */,
+				045B0E9EEE95A2A033405967 /* Info.plist */,
+				09C2432708AEB71B4BC76CB9 /* PlyxApp.swift */,
+				660971883A298C187E7F1A7F /* GFN */,
+				E62B6799891E9A14556888BD /* Launcher */,
+				4AE2B7DD22CEFB5516ECE750 /* Onboarding */,
+				5A872EC6C77D6DEB7C1837EE /* Sandbox */,
+				0A3300305B536047396FD0C1 /* Services */,
+				0B573712A4B7AAF74AA236C4 /* Settings */,
+				430825B2AC20F9D8B61E8A10 /* State */,
+				52022FA8DFEBA2F6B1F95FF3 /* StreamHUD */,
+				7EF2D81EF392995BA33D30A1 /* Streaming */,
+				823DAE7DBFFE041FFF65E97A /* Utilities */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A6919EA3336F729D26837DC3 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				754B9DD0DC558D0860D0A4E5 /* PlyxCellWarp */,
+				F3A22F93F0787633DC24C939 /* PlyxGFN */,
+				619D295750FD63C5911C03B7 /* PlyxInputEngine */,
+				A03368291FB04B6895133032 /* PlyxMetadata */,
+				ED28495C5A08938398B43A17 /* PlyxMoonlight */,
+				9332A4320D8563F514F0B193 /* PlyxProfiles */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		E62B6799891E9A14556888BD /* Launcher */ = {
+			isa = PBXGroup;
+			children = (
+				1E60256D4C142E93BEBF0779 /* ConsoleHomeView.swift */,
+				E877624688C7059FB6D0E97B /* GameDetailCardView.swift */,
+			);
+			path = Launcher;
+			sourceTree = "<group>";
+		};
+		F3428C85D3057A5B9D4642A0 = {
+			isa = PBXGroup;
+			children = (
+				8AD0FF7875BC8037E3F3983C /* App */,
+				A6919EA3336F729D26837DC3 /* Packages */,
+				54D28A87483CC02F566E2B7C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C0E57C78B5C52BF4731BAD23 /* Plyx */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4F6FD5E730A0CABD0579B974 /* Build configuration list for PBXNativeTarget "Plyx" */;
+			buildPhases = (
+				E50E7C01D6B35F11D2EBF709 /* Sources */,
+				E23DB294C7A202DE4EA5661B /* Resources */,
+				BF05D134DD227252C167C8A3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Plyx;
+			packageProductDependencies = (
+				583149887A647EE7D91740E7 /* PlyxInputEngine */,
+				03F0BE08A55B666FA1E91761 /* PlyxProfiles */,
+				4712AF730FA3F34787EE95CC /* PlyxMetadata */,
+				C6A486F342B3A9DB0283D0A5 /* PlyxGFN */,
+				78F204E82DE6443FC953A458 /* PlyxMoonlight */,
+				2878430C7C5161AA6B483BAF /* PlyxCellWarp */,
+			);
+			productName = Plyx;
+			productReference = 0154B99C7158EEE041B6CD1A /* Plyx.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5531F6DE343F041983D78E7F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 2D3B0A0FE7288DAE9ABB3293 /* Build configuration list for PBXProject "Plyx" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F3428C85D3057A5B9D4642A0;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1870DCF69956293D1C2773D4 /* XCLocalSwiftPackageReference "Packages/PlyxCellWarp" */,
+				0AA5559C5D853FFC94ACC71B /* XCLocalSwiftPackageReference "Packages/PlyxGFN" */,
+				4CFA276B1B4731DAC13E4B89 /* XCLocalSwiftPackageReference "Packages/PlyxInputEngine" */,
+				FA12F71D1568ED5750D18EE8 /* XCLocalSwiftPackageReference "Packages/PlyxMetadata" */,
+				7E9B5E7C2DF6A1091B57CC53 /* XCLocalSwiftPackageReference "Packages/PlyxMoonlight" */,
+				D83893268D3A3CF6B62F8632 /* XCLocalSwiftPackageReference "Packages/PlyxProfiles" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 54D28A87483CC02F566E2B7C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C0E57C78B5C52BF4731BAD23 /* Plyx */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E23DB294C7A202DE4EA5661B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				753E4C7DB2D5DB060B615E9A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E50E7C01D6B35F11D2EBF709 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				34B7E5A3B8CABCF52FB434DE /* AppStore.swift in Sources */,
+				6F9683F0FE2775B0F7F1E073 /* ArtworkImageCache.swift in Sources */,
+				29BBA7EE8C8BBF6D2958B614 /* CellWarpStreamView.swift in Sources */,
+				C25F9146063D1856B1BFA10B /* ColorHex.swift in Sources */,
+				81D3B35F7C7A30A02530245E /* ConsoleHomeView.swift in Sources */,
+				A33C88A3ED2710B9E630D354 /* ControllerConfiguratorView.swift in Sources */,
+				FB523EA2F9C3019B7457EF39 /* GFNSignInAndCatalogSheet.swift in Sources */,
+				2A83E7F61669D28711530E79 /* GFNStreamView.swift in Sources */,
+				CC13DD3E06CA233FE88092B4 /* GameDetailCardView.swift in Sources */,
+				735E00BD94ACA12174154CE4 /* GenericControllerDiagramView.swift in Sources */,
+				3556332D2AF216DAE5B69681 /* HardwareInputManager.swift in Sources */,
+				28925C1D08A8219ABBBEDE51 /* InStreamTuningHUDView.swift in Sources */,
+				C3CA3B6368E9D1036BAA416A /* LayoutMetrics.swift in Sources */,
+				7546046279C3E1813AEF78E3 /* MoonlightStreamView.swift in Sources */,
+				35AEE1C259D1352FC58E6CD6 /* MoonlightTrackpadView.swift in Sources */,
+				9B931C4B87EF70BC3846D7AD /* OnboardingWizardView.swift in Sources */,
+				4932C925FC6A61B32D002EE6 /* PlyxApp.swift in Sources */,
+				498A27649D5D1614B3F38396 /* SettingsSheetView.swift in Sources */,
+				18B9ABBE095D11B0D1B8F137 /* StreamKeyboard.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		032EC5C04D523D643118FFED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		504E17D33CB2CB6EB7190AC1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = R86V62U757;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Plyx;
+				INFOPLIST_KEY_GCSupportsControllerUserInteraction = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Plyx finds and streams from your gaming PCs (Sunshine and CellWarp hosts) on your local network.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Plyx uses the iPhone gyroscope and accelerometer for optional gyro aiming in streamed games.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.plyx.app;
+				PRODUCT_NAME = Plyx;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.10;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7B2D98A35DCDD7EB76F1392B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		EB4B18ADF8066D149E61C18B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = R86V62U757;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Plyx;
+				INFOPLIST_KEY_GCSupportsControllerUserInteraction = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Plyx finds and streams from your gaming PCs (Sunshine and CellWarp hosts) on your local network.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Plyx uses the iPhone gyroscope and accelerometer for optional gyro aiming in streamed games.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.plyx.app;
+				PRODUCT_NAME = Plyx;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.10;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2D3B0A0FE7288DAE9ABB3293 /* Build configuration list for PBXProject "Plyx" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				032EC5C04D523D643118FFED /* Debug */,
+				7B2D98A35DCDD7EB76F1392B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4F6FD5E730A0CABD0579B974 /* Build configuration list for PBXNativeTarget "Plyx" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB4B18ADF8066D149E61C18B /* Debug */,
+				504E17D33CB2CB6EB7190AC1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		0AA5559C5D853FFC94ACC71B /* XCLocalSwiftPackageReference "Packages/PlyxGFN" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PlyxGFN;
+		};
+		1870DCF69956293D1C2773D4 /* XCLocalSwiftPackageReference "Packages/PlyxCellWarp" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PlyxCellWarp;
+		};
+		4CFA276B1B4731DAC13E4B89 /* XCLocalSwiftPackageReference "Packages/PlyxInputEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PlyxInputEngine;
+		};
+		7E9B5E7C2DF6A1091B57CC53 /* XCLocalSwiftPackageReference "Packages/PlyxMoonlight" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PlyxMoonlight;
+		};
+		D83893268D3A3CF6B62F8632 /* XCLocalSwiftPackageReference "Packages/PlyxProfiles" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PlyxProfiles;
+		};
+		FA12F71D1568ED5750D18EE8 /* XCLocalSwiftPackageReference "Packages/PlyxMetadata" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PlyxMetadata;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		03F0BE08A55B666FA1E91761 /* PlyxProfiles */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PlyxProfiles;
+		};
+		2878430C7C5161AA6B483BAF /* PlyxCellWarp */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PlyxCellWarp;
+		};
+		4712AF730FA3F34787EE95CC /* PlyxMetadata */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PlyxMetadata;
+		};
+		583149887A647EE7D91740E7 /* PlyxInputEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PlyxInputEngine;
+		};
+		78F204E82DE6443FC953A458 /* PlyxMoonlight */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PlyxMoonlight;
+		};
+		C6A486F342B3A9DB0283D0A5 /* PlyxGFN */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PlyxGFN;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 5531F6DE343F041983D78E7F /* Project object */;
+}

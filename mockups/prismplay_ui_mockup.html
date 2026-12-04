@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrismPlay — Interactive UI Mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #0f1117; color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .console-glass {
+      background: rgba(17, 20, 28, 0.76);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .focus-ring {
+      box-shadow: 0 0 0 2.5px #38bdf8, 0 12px 28px -6px rgba(56, 189, 248, 0.35);
+    }
+    @keyframes tapticPulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .taptic-flash { animation: tapticPulse 0.18s ease-out; }
+    input[type="range"] { accent-color: #38bdf8; }
+  </style>
+</head>
+<body class="antialiased m-0 p-4 md:p-6">
+  <div class="max-w-5xl mx-auto space-y-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-gradient-to-br from-sky-400 via-indigo-500 to-emerald-400 text-white text-xs font-bold">P</span>
+          <h1 class="text-sm font-semibold tracking-tight">PrismPlay Interactive UI Mockup</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">iPhone Landscape Console</span>
+        </div>
+        <p class="text-xs text-zinc-400 mt-0.5">Click cards, switch views, use Arrow keys + Enter/Esc for controller nav, or launch a game to test the live Gyro HUD.</p>
+      </div>
+      <div id="screen-tabs" class="flex flex-wrap gap-1.5 text-xs">
+        <button data-screen="home" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition">1. Console Home</button>
+        <button data-screen="detail" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition">2. Game Card</button>
+        <button data-screen="stream" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition">3. Stream + HUD</button>
+        <button data-screen="sandbox" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition">4. Gyro Sandbox</button>
+        <button data-screen="onboarding" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition">5. Onboarding</button>
+      </div>
+    </div>
+
+    <div class="w-full overflow-x-auto pb-2">
+      <div class="min-w-[760px] max-w-[920px] mx-auto rounded-[42px] p-[11px] bg-gradient-to-b from-zinc-700 via-zinc-900 to-zinc-800 shadow-2xl border border-zinc-700/60">
+        <div id="phone-viewport" class="relative w-full aspect-[19.5/9] rounded-[32px] overflow-hidden bg-[#0a0c12] text-zinc-100 select-none">
+          <div class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 z-50 w-[14px] h-[86px] rounded-full bg-black border border-zinc-800/80 shadow-inner"></div>
+
+          <section id="screen-home" class="screen-view absolute inset-0 flex flex-col justify-between">
+            <div id="home-backdrop" class="absolute inset-0 transition-all duration-500"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090b10] via-[#090b10]/75 to-[#090b10]/45"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#090b10]/90 via-transparent to-[#090b10]/60"></div>
+
+            <header class="relative z-10 flex items-center justify-between pl-10 pr-5 pt-3.5 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold tracking-wider uppercase text-sky-400 mr-1">PrismPlay</span>
+                <div id="source-filters" class="flex items-center gap-1 bg-white/5 border border-white/10 rounded-full p-0.5 text-xs">
+                  <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-full font-medium transition">All Games</button>
+                  <button data-filter="gfn" class="filter-btn px-2.5 py-1 rounded-full font-medium transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#76B900]"></span>GeForce NOW
+                  </button>
+                  <button data-filter="moonlight" class="filter-btn px-2.5 py-1 rounded-full font-medium transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>Moonlight PC
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <button onclick="switchScreen('sandbox')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 hover:bg-emerald-500/25 transition">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  X5 Lite · Gyro Ready
+                </button>
+                <button onclick="switchScreen('onboarding')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-zinc-200 transition">Setup</button>
+              </div>
+            </header>
+
+            <div class="relative z-10 pl-10 pr-6 pt-1 flex items-end justify-between gap-4">
+              <div class="max-w-md">
+                <div id="home-hero-badges" class="flex items-center gap-1.5 mb-1"></div>
+                <h2 id="home-hero-title" class="text-2xl font-extrabold tracking-tight text-white drop-shadow">DOOM Eternal</h2>
+                <p id="home-hero-sub" class="text-xs text-zinc-300 line-clamp-1 mt-0.5"></p>
+              </div>
+              <button onclick="openFocusedGame()" class="px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-semibold text-xs hover:bg-zinc-200 transition shadow-lg">Open Game Card</button>
+            </div>
+
+            <div class="relative z-10 pl-10 pr-5 pt-2 pb-1">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Continue Playing &amp; Unified Library</span>
+                <span id="library-count" class="text-xs text-zinc-400">6 titles</span>
+              </div>
+              <div id="game-shelf" class="flex items-center gap-3 overflow-x-auto no-scrollbar py-2 px-1"></div>
+            </div>
+
+            <footer class="relative z-10 pl-10 pr-5 py-2 flex items-center justify-between text-xs text-zinc-400 border-t border-white/5 bg-black/30">
+              <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">A</kbd> Open Card</span>
+                <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-semibold text-[10px]">LB/RB</kbd> Filter Source</span>
+                <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px]">Y</kbd> Sandbox</span>
+              </div>
+              <span class="text-zinc-500">SteamGridDB Art · Decky-Style Metadata</span>
+            </footer>
+          </section>
+
+          <section id="screen-detail" class="screen-view hidden absolute inset-0 flex flex-col">
+            <div id="detail-backdrop" class="absolute inset-0"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090b10] via-[#090b10]/85 to-[#090b10]/30"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#090b10]/95 via-[#090b10]/65 to-transparent"></div>
+
+            <div class="relative z-10 flex items-center justify-between pl-10 pr-5 pt-3.5">
+              <button onclick="switchScreen('home')" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-medium text-white transition">
+                <span>←</span> Back to Library <kbd class="ml-1 px-1.5 rounded-full bg-rose-500/25 text-rose-300 text-[10px] font-bold">B</kbd>
+              </button>
+              <div class="flex items-center gap-2 text-xs text-zinc-300">
+                <span id="detail-steam-id" class="px-2 py-0.5 rounded bg-white/10 font-mono text-[11px]">Steam #782330</span>
+                <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">SGDB Hero + Logo</span>
+              </div>
+            </div>
+
+            <div class="relative z-10 flex-1 grid grid-cols-12 gap-5 pl-10 pr-6 pt-3 pb-4 items-end">
+              <div class="col-span-7 flex flex-col justify-between h-full">
+                <div class="mt-2">
+                  <div id="detail-logo" class="text-3xl font-black tracking-tight text-white drop-shadow-md">DOOM ETERNAL</div>
+                  <div id="detail-meta-row" class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-zinc-300"></div>
+                </div>
+                <div class="space-y-2.5 my-2">
+                  <div id="detail-play-buttons" class="flex flex-wrap items-center gap-2.5"></div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="cycleProfile()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-zinc-100 transition">
+                      <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                      <span class="text-zinc-400">Gyro Profile:</span>
+                      <strong id="detail-profile-name" class="text-sky-300"></strong>
+                      <span class="text-zinc-400 ml-1">↻</span>
+                    </button>
+                    <button onclick="switchScreen('sandbox')" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-zinc-300 transition">Test Gyro</button>
+                  </div>
+                </div>
+                <p id="detail-desc" class="text-xs leading-relaxed text-zinc-300 line-clamp-3"></p>
+              </div>
+              <div class="col-span-5 console-glass rounded-2xl border border-white/10 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between text-xs border-b border-white/10 pb-2">
+                  <span class="font-semibold text-white">Steam Metadata</span>
+                  <span id="detail-hltb" class="text-emerald-300 font-medium"></span>
+                </div>
+                <div id="detail-genres" class="flex flex-wrap gap-1.5"></div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-white/5 rounded-lg p-2">
+                    <div class="text-[11px] text-zinc-400">Developer</div>
+                    <div id="detail-dev" class="font-medium text-zinc-100 truncate"></div>
+                  </div>
+                  <div class="bg-white/5 rounded-lg p-2">
+                    <div class="text-[11px] text-zinc-400">Controller</div>
+                    <div class="font-medium text-emerald-300">Full Support</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-zinc-400 mb-1.5">Screenshots</div>
+                  <div id="detail-shots" class="grid grid-cols-3 gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-stream" class="screen-view hidden absolute inset-0 overflow-hidden bg-zinc-950">
+            <div id="stream-scene" class="absolute inset-0 cursor-crosshair">
+              <canvas id="stream-canvas" class="w-full h-full block"></canvas>
+            </div>
+            <div class="absolute top-3 left-10 z-20 flex items-center gap-2">
+              <div class="console-glass border border-white/15 rounded-full px-3 py-1 flex items-center gap-2.5 text-xs">
+                <span id="stream-backend-dot" class="w-2 h-2 rounded-full bg-[#76B900]"></span>
+                <span id="stream-backend-label" class="font-semibold text-white">GFN · WebRTC</span>
+                <span class="text-zinc-400">120 FPS</span>
+                <span class="text-emerald-300 font-mono">11ms</span>
+                <span class="text-sky-300 font-medium" id="hud-mode-badge">Right Stick</span>
+              </div>
+              <button onclick="toggleHudDrawer()" class="console-glass border border-white/15 hover:bg-white/15 rounded-full px-3 py-1 text-xs text-zinc-200 transition">
+                <span id="hud-toggle-label">Hide HUD</span> (Swipe / View+Menu)
+              </button>
+            </div>
+            <div class="absolute bottom-3 left-10 z-20 text-xs text-zinc-300/80 bg-black/50 px-2.5 py-1 rounded-full border border-white/10">
+              Move pointer over viewport to test live Gyro Aim + Sensitivity
+            </div>
+            <aside id="hud-drawer" class="absolute top-2.5 right-2.5 bottom-2.5 z-30 w-[300px] console-glass border border-white/15 rounded-2xl p-3.5 flex flex-col justify-between transition-transform duration-300 shadow-2xl">
+              <div class="space-y-2.5 overflow-y-auto no-scrollbar pr-0.5">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                  <div>
+                    <div id="hud-game-title" class="text-xs font-bold text-white">DOOM Eternal</div>
+                    <div class="text-[11px] text-sky-300">Auto-saving to game profile</div>
+                  </div>
+                  <button onclick="recalibrateHud()" id="recal-btn" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-[11px] font-semibold transition">Recalibrate</button>
+                </div>
+                <div>
+                  <div class="text-[11px] text-zinc-400 mb-1">Output Mode</div>
+                  <div class="grid grid-cols-3 gap-1 bg-white/5 p-0.5 rounded-lg text-[11px]">
+                    <button onclick="setHudOutput('Right Stick')" class="hud-out-btn py-1 rounded-md font-medium bg-sky-500 text-zinc-950">Right Stick</button>
+                    <button onclick="setHudOutput('DS4 Motion')" class="hud-out-btn py-1 rounded-md font-medium text-zinc-300">DS4 Motion</button>
+                    <button onclick="setHudOutput('Mouse')" class="hud-out-btn py-1 rounded-md font-medium text-zinc-300">Mouse</button>
+                  </div>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <div>
+                    <div class="flex justify-between text-[11px]"><span class="text-zinc-300">Gyro Sensitivity</span><span id="val-sens" class="font-mono text-sky-300">1.8x</span></div>
+                    <input id="sl-sens" type="range" min="0.5" max="4.0" step="0.1" value="1.8" class="w-full h-1.5" oninput="updateHudValues()" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px]"><span class="text-zinc-300">Anti-Deadzone (Circular)</span><span id="val-adz" class="font-mono text-sky-300">14%</span></div>
+                    <input id="sl-adz" type="range" min="0" max="35" step="1" value="14" class="w-full h-1.5" oninput="updateHudValues()" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px]"><span class="text-zinc-300">Soft-Pull / Full-Pull LT</span><span id="val-trig" class="font-mono text-sky-300">15% → 85%</span></div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <input id="sl-soft" type="range" min="5" max="50" step="5" value="15" class="w-full h-1.5" oninput="updateHudValues()" />
+                      <input id="sl-full" type="range" min="60" max="98" step="1" value="85" class="w-full h-1.5" oninput="updateHudValues()" />
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <label class="flex items-center justify-between bg-white/5 rounded-lg px-2 py-1.5 cursor-pointer"><span>Suppress LT</span><input type="checkbox" checked class="accent-sky-400" /></label>
+                  <label class="flex items-center justify-between bg-white/5 rounded-lg px-2 py-1.5 cursor-pointer"><span>Taptic Clicks</span><input type="checkbox" checked class="accent-sky-400" /></label>
+                  <label class="flex items-center justify-between bg-white/5 rounded-lg px-2 py-1.5 cursor-pointer"><span>Player Space</span><input type="checkbox" checked class="accent-sky-400" /></label>
+                  <label class="flex items-center justify-between bg-white/5 rounded-lg px-2 py-1.5 cursor-pointer"><span>Invert Y</span><input id="chk-inv-y" type="checkbox" class="accent-sky-400" /></label>
+                </div>
+              </div>
+              <button onclick="switchScreen('detail')" class="mt-2 w-full py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-300 text-xs font-semibold transition">Disconnect Stream</button>
+            </aside>
+          </section>
+
+          <section id="screen-sandbox" class="screen-view hidden absolute inset-0 bg-[#0b0e15] flex flex-col justify-between pl-10 pr-5 py-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                  Phase 1 Diagnostic Sandbox
+                  <span class="text-[11px] font-normal px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">GameSir X5 Lite · 120Hz</span>
+                </h2>
+                <p class="text-xs text-zinc-400">Drag LT below to feel the Two-Stage Trigger Suppression Zone &amp; Taptic Detents</p>
+              </div>
+              <button onclick="switchScreen('home')" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white transition">Done</button>
+            </div>
+            <div class="grid grid-cols-12 gap-4 flex-1 py-2.5 items-center">
+              <div id="trigger-card" class="col-span-6 bg-white/5 border border-white/10 rounded-2xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-white">Two-Stage Analog LT Simulator</span>
+                  <span id="sb-stage-badge" class="px-2 py-0.5 rounded-full bg-zinc-700 text-zinc-200 font-semibold text-[11px]">IDLE</span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-zinc-400">Physical Hall-Effect LT Pull</span>
+                    <span id="sb-raw-lt" class="font-mono text-white">0%</span>
+                  </div>
+                  <input id="sb-lt-slider" type="range" min="0" max="100" value="0" class="w-full" oninput="updateSandboxTrigger(this.value)" />
+                  <div class="relative h-2.5 bg-zinc-800 rounded-full overflow-hidden mt-1.5">
+                    <div class="absolute top-0 bottom-0 left-[15%] right-[15%] bg-sky-500/25 border-x border-sky-400/70"></div>
+                    <div id="sb-lt-fill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-75" style="width: 0%"></div>
+                  </div>
+                  <div class="flex justify-between text-[10px] text-zinc-400 mt-1">
+                    <span>0%</span><span class="text-sky-300">Soft 15% (Gyro ON, Suppressed)</span><span class="text-emerald-300">Full 85% (Fires)</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-black/40 rounded-xl p-2.5 border border-white/5">
+                    <div class="text-[11px] text-zinc-400">Gyro Gate</div>
+                    <div id="sb-gyro-gate" class="text-sm font-bold text-zinc-400 mt-0.5">INACTIVE</div>
+                  </div>
+                  <div class="bg-black/40 rounded-xl p-2.5 border border-white/5">
+                    <div class="text-[11px] text-zinc-400">Forwarded Host LT</div>
+                    <div id="sb-out-lt" class="text-sm font-bold font-mono text-zinc-300 mt-0.5">0.00</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-span-6 bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-4">
+                <canvas id="sb-reticle" width="164" height="164" class="rounded-full bg-black/60 border border-white/10 shrink-0 cursor-move"></canvas>
+                <div class="space-y-2 text-xs flex-1">
+                  <div class="font-semibold text-white">Mixed Right-Stick Output</div>
+                  <div class="text-[11px] text-zinc-400">Drag inside the circle to simulate gyro tilt + anti-deadzone boost.</div>
+                  <div class="space-y-1 font-mono text-[11px]">
+                    <div class="flex justify-between"><span class="text-zinc-400">Player Space:</span><span id="sb-vec-gyro" class="text-sky-300">0.00, 0.00</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Anti-DZ Ring:</span><span class="text-amber-300">14% Circular</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Final R-Stick:</span><span id="sb-vec-out" class="text-emerald-300">0.00, 0.00</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-onboarding" class="screen-view hidden absolute inset-0 bg-gradient-to-br from-[#0c101b] via-[#0a0c12] to-[#0f172a] flex flex-col justify-between pl-10 pr-6 py-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-400 to-emerald-400 text-zinc-950 font-black text-xs flex items-center justify-center">P</span>
+                <span class="text-sm font-bold text-white">PrismPlay Setup</span>
+              </div>
+              <div id="ob-dots" class="flex items-center gap-1.5 text-xs"></div>
+              <button onclick="switchScreen('home')" class="text-xs text-zinc-400 hover:text-white transition">Skip Setup →</button>
+            </div>
+            <div id="ob-body" class="my-auto max-w-2xl mx-auto w-full bg-white/5 border border-white/10 rounded-2xl p-5"></div>
+            <div class="flex items-center justify-between">
+              <button onclick="stepOnboarding(-1)" id="ob-prev" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition">← Back</button>
+              <div class="flex items-center gap-2">
+                <button onclick="stepOnboarding(1)" class="px-3 py-1.5 rounded-xl text-xs text-zinc-400 hover:text-white transition">Skip Step</button>
+                <button onclick="stepOnboarding(1)" id="ob-next" class="px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 text-xs font-bold transition">Continue →</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const GAMES = [
+      { id: 'doom-eternal', title: 'DOOM Eternal', steamId: '782330', year: '2020', dev: 'id Software', hltb: '14.5h Main', genres: ['FPS', 'Fast-Paced', 'Action'], sources: ['gfn', 'moonlight'], profileIdx: 1, desc: 'Hell’s armies have invaded Earth. Become the Slayer in an epic single-player campaign to conquer demons across dimensions.', accentA: '#991b1b', accentB: '#f97316', heroBg: 'radial-gradient(circle at 72% 30%, #dc2626 0%, #7c2d12 42%, #090b10 82%)' },
+      { id: 'cyberpunk', title: 'Cyberpunk 2077', steamId: '1091500', year: '2020', dev: 'CD PROJEKT RED', hltb: '25h Main', genres: ['RPG', 'Open World', 'FPS'], sources: ['gfn', 'moonlight'], profileIdx: 0, desc: 'An open-world, action-adventure RPG set in the megalopolis of Night City, where you play as a cyberpunk mercenary.', accentA: '#eab308', accentB: '#06b6d4', heroBg: 'radial-gradient(circle at 70% 28%, #eab308 0%, #0e7490 45%, #090b10 85%)' },
+      { id: 'control', title: 'Control Ultimate', steamId: '870780', year: '2020', dev: 'Remedy Entertainment', hltb: '12h Main', genres: ['Action', 'Third-Person', 'Sci-Fi'], sources: ['gfn', 'moonlight'], profileIdx: 0, desc: 'After a secretive agency in New York is invaded by an otherworldly threat, you become the new Director struggling to regain Control.', accentA: '#be123c', accentB: '#334155', heroBg: 'radial-gradient(circle at 75% 25%, #e11d48 0%, #3f1d2e 45%, #090b10 85%)' },
+      { id: 'apex', title: 'Apex Legends', steamId: '1172470', year: '2019', dev: 'Respawn Entertainment', hltb: 'Multiplayer', genres: ['Battle Royale', 'FPS', 'Competitive'], sources: ['gfn'], profileIdx: 2, desc: 'Conquer with character in Apex Legends, a free-to-play Hero shooter where legendary characters team up to battle for fame and fortune.', accentA: '#b91c1c', accentB: '#fbbf24', heroBg: 'radial-gradient(circle at 72% 30%, #ef4444 0%, #451a03 48%, #090b10 85%)' },
+      { id: 'silksong', title: 'Hollow Knight', steamId: '367520', year: '2017', dev: 'Team Cherry', hltb: '27h Main', genres: ['Metroidvania', 'Platformer', 'Indie'], sources: ['moonlight'], profileIdx: 3, desc: 'Forge your own path in Hollow Knight! An epic action adventure through a vast ruined kingdom of insects and heroes.', accentA: '#1e3a8a', accentB: '#38bdf8', heroBg: 'radial-gradient(circle at 72% 30%, #2563eb 0%, #172554 45%, #090b10 85%)' },
+      { id: 'halo-infinite', title: 'Halo Infinite', steamId: '1240440', year: '2021', dev: '343 Industries', hltb: '11h Main', genres: ['FPS', 'Sci-Fi', 'Arena'], sources: ['gfn', 'moonlight'], profileIdx: 0, desc: 'When all hope is lost and humanity’s fate hangs in the balance, the Master Chief is ready to confront the most ruthless foe.', accentA: '#047857', accentB: '#38bdf8', heroBg: 'radial-gradient(circle at 72% 30%, #10b981 0%, #064e3b 45%, #090b10 85%)' }
+    ];
+    const PROFILES = ['Universal FPS · Soft-Pull ADS (Right Stick)', 'Dual-Stage Tactical · Suppress LT (Right Stick)', 'Always-On + Ratchet LB (Right Stick)', 'Moonlight Native DS4 Motion'];
+    let currentScreen = 'home', currentFilter = 'all', focusedIdx = 0, activeGame = GAMES[0], activeBackend = 'gfn', hudOpen = true, obStep = 0;
+    const filteredGames = () => currentFilter === 'all' ? GAMES : GAMES.filter(g => g.sources.includes(currentFilter));
+    const gfnSvg = () => `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`;
+    const moonlightSvg = () => `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`;
+    function renderHome() {
+      const list = filteredGames();
+      if (focusedIdx >= list.length) focusedIdx = 0;
+      const focused = list[focusedIdx] || GAMES[0];
+      activeGame = focused;
+      document.getElementById('home-backdrop').style.background = focused.heroBg;
+      document.getElementById('home-hero-title').textContent = focused.title;
+      document.getElementById('home-hero-sub').textContent = `${focused.dev} · ${focused.year} · Profile: ${PROFILES[focused.profileIdx]}`;
+      document.getElementById('library-count').textContent = `${list.length} title${list.length === 1 ? '' : 's'}`;
+      const badges = [];
+      if (focused.sources.includes('gfn')) badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#76B900]/25 border border-[#76B900]/50 text-[#a3e635] text-[10px] font-bold">GFN Cloud</span>`);
+      if (focused.sources.includes('moonlight')) badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-500/30 border border-zinc-400/40 text-zinc-200 text-[10px] font-bold">Moonlight PC</span>`);
+      document.getElementById('home-hero-badges').innerHTML = badges.join('');
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === currentFilter;
+        btn.className = `filter-btn px-2.5 py-1 rounded-full font-medium transition flex items-center gap-1.5 ${active ? 'bg-white text-zinc-950' : 'text-zinc-300 hover:text-white'}`;
+      });
+      document.getElementById('game-shelf').innerHTML = list.map((g, i) => `
+        <button onclick="selectShelfCard(${i})" ondblclick="openGame('${g.id}')"
+          class="relative shrink-0 w-[116px] h-[160px] rounded-xl overflow-hidden text-left transition-all duration-200 ${i === focusedIdx ? 'focus-ring scale-105 z-10' : 'opacity-80 hover:opacity-100 border border-white/10'}"
+          style="background: linear-gradient(155deg, ${g.accentA}, ${g.accentB} 60%, #090b10);">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div>
+          <div class="absolute top-2 right-2 flex items-center gap-1 bg-black/55 backdrop-blur px-1.5 py-1 rounded-full border border-white/10">
+            ${g.sources.includes('gfn') ? '<span class="w-2 h-2 rounded-full bg-[#76B900]"></span>' : ''}
+            ${g.sources.includes('moonlight') ? '<span class="w-2 h-2 rounded-full bg-zinc-300"></span>' : ''}
+          </div>
+          <div class="absolute bottom-2 left-2.5 right-2.5">
+            <div class="text-xs font-extrabold leading-tight text-white drop-shadow">${g.title}</div>
+            <div class="text-[10px] text-zinc-300 mt-0.5 truncate">${g.genres[0]}</div>
+          </div>
+        </button>`).join('');
+    }
+    function selectShelfCard(idx) { if (focusedIdx === idx) openFocusedGame(); else { focusedIdx = idx; renderHome(); } }
+    function openFocusedGame() { const list = filteredGames(); if (list[focusedIdx]) openGame(list[focusedIdx].id); }
+    function openGame(gameId) { activeGame = GAMES.find(g => g.id === gameId) || GAMES[0]; renderDetail(); switchScreen('detail'); }
+    function renderDetail() {
+      const g = activeGame;
+      document.getElementById('detail-backdrop').style.background = g.heroBg;
+      document.getElementById('detail-logo').textContent = g.title.toUpperCase();
+      document.getElementById('detail-steam-id').textContent = `Steam #${g.steamId}`;
+      document.getElementById('detail-desc').textContent = g.desc;
+      document.getElementById('detail-hltb').textContent = `⏱ ${g.hltb}`;
+      document.getElementById('detail-dev').textContent = g.dev;
+      document.getElementById('detail-profile-name').textContent = PROFILES[g.profileIdx];
+      document.getElementById('detail-meta-row').innerHTML = `<span>${g.year}</span><span>·</span><span>${g.dev}</span><span>·</span><span class="text-sky-300">${g.sources.length === 2 ? 'Available on Cloud & Local PC' : (g.sources[0] === 'gfn' ? 'GeForce NOW Only' : 'Moonlight PC Only')}</span>`;
+      document.getElementById('detail-genres').innerHTML = g.genres.map(tag => `<span class="px-2 py-0.5 rounded-md bg-white/10 text-[11px] text-zinc-200">${tag}</span>`).join('');
+      const btns = [];
+      if (g.sources.includes('gfn')) btns.push(`<button onclick="launchStream('gfn')" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#76B900] hover:bg-[#84cc16] text-zinc-950 font-bold text-xs shadow-lg shadow-[#76B900]/25 transition">${gfnSvg()}<span>Play on GeForce NOW</span></button>`);
+      if (g.sources.includes('moonlight')) btns.push(`<button onclick="launchStream('moonlight')" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-600 hover:bg-zinc-500 border border-zinc-400/30 text-white font-bold text-xs shadow-lg transition">${moonlightSvg()}<span>Play on Moonlight</span></button>`);
+      document.getElementById('detail-play-buttons').innerHTML = btns.join('');
+      document.getElementById('detail-shots').innerHTML = [1, 2, 3].map(n => `<div class="h-12 rounded-lg border border-white/10 relative overflow-hidden" style="background: linear-gradient(${110 + n * 25}deg, ${g.accentA}, ${g.accentB});"><div class="absolute inset-0 bg-black/25 flex items-end p-1"><span class="text-[9px] text-white/80 font-mono">Shot 0${n}</span></div></div>`).join('');
+    }
+    function cycleProfile() { activeGame.profileIdx = (activeGame.profileIdx + 1) % PROFILES.length; renderDetail(); renderHome(); }
+    function launchStream(backend) {
+      activeBackend = backend;
+      document.getElementById('hud-game-title').textContent = activeGame.title;
+      const isGfn = backend === 'gfn';
+      document.getElementById('stream-backend-dot').className = `w-2 h-2 rounded-full ${isGfn ? 'bg-[#76B900]' : 'bg-zinc-300'}`;
+      document.getElementById('stream-backend-label').textContent = isGfn ? 'GFN · WebRTC 1200p' : 'Moonlight · HEVC HDR';
+      hudOpen = true; updateHudDrawerUI(); switchScreen('stream');
+    }
+    function toggleHudDrawer() { hudOpen = !hudOpen; updateHudDrawerUI(); }
+    function updateHudDrawerUI() {
+      document.getElementById('hud-drawer').style.transform = hudOpen ? 'translateX(0)' : 'translateX(325px)';
+      document.getElementById('hud-toggle-label').textContent = hudOpen ? 'Hide HUD' : 'Show HUD';
+    }
+    function setHudOutput(mode) {
+      document.getElementById('hud-mode-badge').textContent = mode;
+      document.querySelectorAll('.hud-out-btn').forEach(btn => {
+        const active = btn.textContent.trim() === mode;
+        btn.className = `hud-out-btn py-1 rounded-md font-medium ${active ? 'bg-sky-500 text-zinc-950' : 'text-zinc-300'}`;
+      });
+    }
+    function updateHudValues() {
+      document.getElementById('val-sens').textContent = parseFloat(document.getElementById('sl-sens').value).toFixed(1) + 'x';
+      document.getElementById('val-adz').textContent = document.getElementById('sl-adz').value + '%';
+      document.getElementById('val-trig').textContent = `${document.getElementById('sl-soft').value}% → ${document.getElementById('sl-full').value}%`;
+    }
+    function recalibrateHud() { const btn = document.getElementById('recal-btn'); btn.textContent = 'Zeroed ✓'; setTimeout(() => { btn.textContent = 'Recalibrate'; }, 900); }
+    let aimX = 0, aimY = 0;
+    const streamCanvas = document.getElementById('stream-canvas'), sCtx = streamCanvas.getContext('2d');
+    function drawStreamScene() {
+      const rect = streamCanvas.getBoundingClientRect();
+      if (rect.width > 0 && (streamCanvas.width !== rect.width || streamCanvas.height !== rect.height)) { streamCanvas.width = rect.width; streamCanvas.height = rect.height; }
+      const w = streamCanvas.width, h = streamCanvas.height; if (!w || !h) return;
+      const grd = sCtx.createRadialGradient(w * 0.42 + aimX, h * 0.45 + aimY, 20, w * 0.5, h * 0.5, w * 0.75);
+      grd.addColorStop(0, activeGame.accentB + '55'); grd.addColorStop(0.5, '#111827'); grd.addColorStop(1, '#05070b');
+      sCtx.fillStyle = grd; sCtx.fillRect(0, 0, w, h);
+      sCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)'; sCtx.lineWidth = 1;
+      for (let i = -8; i <= 8; i++) { sCtx.beginPath(); sCtx.moveTo(w / 2 + aimX + i * 55, 0); sCtx.lineTo(w / 2 + aimX + i * 95, h); sCtx.stroke(); }
+      for (let j = 1; j < 8; j++) { const y = (h / 8) * j + (aimY * 0.4); sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke(); }
+      const tx = w * 0.38 + aimX, ty = h * 0.46 + aimY;
+      sCtx.strokeStyle = 'rgba(249, 115, 22, 0.75)'; sCtx.lineWidth = 2; sCtx.strokeRect(tx - 24, ty - 24, 48, 48);
+      const cx = w * 0.4, cy = h * 0.5;
+      sCtx.strokeStyle = '#38bdf8'; sCtx.lineWidth = 1.8; sCtx.beginPath();
+      sCtx.moveTo(cx - 12, cy); sCtx.lineTo(cx - 4, cy); sCtx.moveTo(cx + 4, cy); sCtx.lineTo(cx + 12, cy);
+      sCtx.moveTo(cx, cy - 12); sCtx.lineTo(cx, cy - 4); sCtx.moveTo(cx, cy + 4); sCtx.lineTo(cx, cy + 12); sCtx.stroke();
+    }
+    document.getElementById('stream-scene').addEventListener('mousemove', e => {
+      const rect = streamCanvas.getBoundingClientRect(), sens = parseFloat(document.getElementById('sl-sens').value), invY = document.getElementById('chk-inv-y').checked ? -1 : 1;
+      aimX = ((e.clientX - rect.left) / rect.width - 0.5) * -120 * (sens / 1.8);
+      aimY = ((e.clientY - rect.top) / rect.height - 0.5) * -70 * (sens / 1.8) * invY;
+      drawStreamScene();
+    });
+    let lastStage = 0;
+    function updateSandboxTrigger(val) {
+      const pct = Number(val); document.getElementById('sb-raw-lt').textContent = `${pct}%`; document.getElementById('sb-lt-fill').style.width = `${pct}%`;
+      const badge = document.getElementById('sb-stage-badge'), gate = document.getElementById('sb-gyro-gate'), outLt = document.getElementById('sb-out-lt'), card = document.getElementById('trigger-card');
+      const stage = pct >= 85 ? 2 : (pct >= 15 ? 1 : 0);
+      if (stage !== lastStage) { card.classList.remove('taptic-flash'); void card.offsetWidth; card.classList.add('taptic-flash'); lastStage = stage; }
+      if (stage === 0) { badge.textContent = 'IDLE'; badge.className = 'px-2 py-0.5 rounded-full bg-zinc-700 text-zinc-200 font-semibold text-[11px]'; gate.textContent = 'INACTIVE'; gate.className = 'text-sm font-bold text-zinc-400 mt-0.5'; outLt.textContent = '0.00'; }
+      else if (stage === 1) { badge.textContent = 'SOFT-PULL (Taptic Click!)'; badge.className = 'px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-300 border border-sky-400/40 font-semibold text-[11px]'; gate.textContent = 'GYRO ACTIVE'; gate.className = 'text-sm font-bold text-sky-300 mt-0.5'; outLt.textContent = '0.00 (Suppressed)'; }
+      else { badge.textContent = 'FULL-PULL (Taptic Click!)'; badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 font-semibold text-[11px]'; gate.textContent = 'GYRO ACTIVE'; gate.className = 'text-sm font-bold text-emerald-300 mt-0.5'; outLt.textContent = '1.00 (Fired!)'; }
+    }
+    const sbCanvas = document.getElementById('sb-reticle'), sbCtx = sbCanvas.getContext('2d');
+    let sbGx = 0.25, sbGy = -0.18;
+    function drawSandboxReticle() {
+      const w = sbCanvas.width, h = sbCanvas.height, cx = w / 2, cy = h / 2, r = w / 2 - 8;
+      sbCtx.clearRect(0, 0, w, h);
+      sbCtx.strokeStyle = 'rgba(255,255,255,0.18)'; sbCtx.lineWidth = 1.5; sbCtx.beginPath(); sbCtx.arc(cx, cy, r, 0, Math.PI * 2); sbCtx.stroke();
+      sbCtx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; sbCtx.setLineDash([4, 3]); sbCtx.beginPath(); sbCtx.arc(cx, cy, r * 0.24, 0, Math.PI * 2); sbCtx.stroke(); sbCtx.setLineDash([]);
+      sbCtx.strokeStyle = 'rgba(255,255,255,0.08)'; sbCtx.beginPath(); sbCtx.moveTo(cx, 8); sbCtx.lineTo(cx, h - 8); sbCtx.moveTo(8, cy); sbCtx.lineTo(w - 8, cy); sbCtx.stroke();
+      const mag = Math.hypot(sbGx, sbGy); let outX = 0, outY = 0;
+      if (mag > 0.02) { const boosted = Math.min(1, 0.14 + mag * 0.86); outX = (sbGx / mag) * boosted; outY = (sbGy / mag) * boosted; }
+      sbCtx.fillStyle = '#38bdf8'; sbCtx.beginPath(); sbCtx.arc(cx + sbGx * r, cy + sbGy * r, 4.5, 0, Math.PI * 2); sbCtx.fill();
+      sbCtx.strokeStyle = '#34d399'; sbCtx.lineWidth = 2; sbCtx.beginPath(); sbCtx.moveTo(cx, cy); sbCtx.lineTo(cx + outX * r, cy + outY * r); sbCtx.stroke();
+      sbCtx.fillStyle = '#34d399'; sbCtx.beginPath(); sbCtx.arc(cx + outX * r, cy + outY * r, 5.5, 0, Math.PI * 2); sbCtx.fill();
+      document.getElementById('sb-vec-gyro').textContent = `${sbGx.toFixed(2)}, ${sbGy.toFixed(2)}`;
+      document.getElementById('sb-vec-out').textContent = `${outX.toFixed(2)}, ${outY.toFixed(2)}`;
+    }
+    sbCanvas.addEventListener('pointermove', e => {
+      if (e.buttons === 0 && e.pointerType === 'mouse') return;
+      const rect = sbCanvas.getBoundingClientRect();
+      sbGx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+      sbGy = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+      drawSandboxReticle();
+    });
+    const OB_STEPS = [
+      { title: '1. Controller & Gyro Check', badge: 'Hardware Ready', body: `<div class="grid grid-cols-2 gap-3 text-xs"><div class="bg-black/40 rounded-xl p-3 border border-emerald-400/30"><div class="text-emerald-300 font-bold mb-1">✓ GameSir X5 Lite Detected</div><p class="text-zinc-400">Hall Effect triggers &amp; extended gamepad inputs streaming at 120Hz.</p></div><div class="bg-black/40 rounded-xl p-3 border border-sky-400/30"><div class="text-sky-300 font-bold mb-1">✓ iPhone CoreMotion Active</div><p class="text-zinc-400">Player Space gravity-compensated yaw + auto Landscape orientation ready.</p></div></div>` },
+      { title: '2. Sign In to GeForce NOW', badge: 'Cloud Library', body: `<div class="flex items-center justify-between gap-4 bg-black/40 rounded-xl p-3.5 border border-[#76B900]/40 text-xs"><div><div class="font-bold text-white mb-1">Connect your NVIDIA account</div><p class="text-zinc-400">Signs in via embedded WebKit and auto-syncs your GFN "My Library" + public catalog search.</p></div><button class="shrink-0 px-3.5 py-2 rounded-xl bg-[#76B900] text-zinc-950 font-bold">Sign In with NVIDIA</button></div>` },
+      { title: '3. Pair Moonlight / Sunshine PC', badge: 'Local & Tailscale', body: `<div class="grid grid-cols-2 gap-3 text-xs"><div class="bg-black/40 rounded-xl p-3 border border-white/10"><div class="text-zinc-400 text-[11px] mb-1">Discovered on LAN (mDNS)</div><div class="flex items-center justify-between bg-white/5 rounded-lg p-2"><span class="font-semibold text-white">ALEC-GAMING-PC</span><span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono">PIN: 4829</span></div></div><div class="bg-black/40 rounded-xl p-3 border border-white/10"><div class="text-zinc-400 text-[11px] mb-1">Or Enter IP / Tailscale Host</div><input type="text" placeholder="100.x.y.z or gaming-pc.ts.net" class="w-full bg-white/10 border border-white/10 rounded-lg px-2.5 py-1.5 text-white placeholder-zinc-500 text-xs" /></div></div>` },
+      { title: '4. SteamGridDB Artwork Key (Optional)', badge: 'Optional', body: `<div class="space-y-2.5 text-xs"><div class="bg-amber-500/10 border border-amber-400/30 rounded-xl p-2.5 text-amber-200"><strong>Optional:</strong> Without a free SteamGridDB API key, artwork from sources other than Moonlight will stay blank until you add a key later in Settings.</div><input type="text" placeholder="Paste free SteamGridDB API v2 Bearer Token (optional)..." class="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-white placeholder-zinc-500 text-xs font-mono" /></div>` }
+    ];
+    function renderOnboarding() {
+      const s = OB_STEPS[obStep];
+      document.getElementById('ob-dots').innerHTML = OB_STEPS.map((_, i) => `<span class="h-1.5 rounded-full transition-all ${i === obStep ? 'w-6 bg-sky-400' : 'w-1.5 bg-white/20'}"></span>`).join('');
+      document.getElementById('ob-body').innerHTML = `<div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold text-white">${s.title}</h3><span class="px-2 py-0.5 rounded-full bg-white/10 text-[11px] text-zinc-300">${s.badge}</span></div>${s.body}`;
+      document.getElementById('ob-prev').style.visibility = obStep === 0 ? 'hidden' : 'visible';
+      document.getElementById('ob-next').textContent = obStep === OB_STEPS.length - 1 ? 'Finish & Open Launcher ✓' : 'Continue →';
+    }
+    function stepOnboarding(delta) { const next = obStep + delta; if (next >= OB_STEPS.length) { obStep = 0; switchScreen('home'); return; } obStep = Math.max(0, next); renderOnboarding(); }
+    function switchScreen(name) {
+      currentScreen = name;
+      document.querySelectorAll('.screen-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`screen-${name}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.screen === name;
+        btn.className = active ? 'tab-btn px-3 py-1.5 rounded-lg font-semibold bg-sky-400 text-zinc-950 transition' : 'tab-btn px-3 py-1.5 rounded-lg font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition';
+      });
+      if (name === 'detail') renderDetail();
+      if (name === 'stream') requestAnimationFrame(drawStreamScene);
+      if (name === 'sandbox') drawSandboxReticle();
+      if (name === 'onboarding') renderOnboarding();
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchScreen(btn.dataset.screen)));
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => { currentFilter = btn.dataset.filter; focusedIdx = 0; renderHome(); }));
+    window.addEventListener('keydown', e => {
+      if (currentScreen === 'home') {
+        const len = filteredGames().length;
+        if (e.key === 'ArrowRight') { focusedIdx = (focusedIdx + 1) % len; renderHome(); }
+        if (e.key === 'ArrowLeft') { focusedIdx = (focusedIdx - 1 + len) % len; renderHome(); }
+        if (e.key === 'Enter') openFocusedGame();
+      } else if (currentScreen === 'detail' && e.key === 'Escape') switchScreen('home');
+    });
+    renderHome(); renderDetail(); renderOnboarding(); drawSandboxReticle(); switchScreen('home');
+  </script>
+</body>
+</html>
