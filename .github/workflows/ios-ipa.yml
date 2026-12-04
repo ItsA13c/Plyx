@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
 
       - name: Select Xcode
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | grep -viE 'beta|rc' | sort -V | tail -1)"
           xcodebuild -version
 
       # Generic iOS device (arm64, iOS 17+). Unsigned: re-sign when sideloading
@@ -41,8 +41,10 @@ jobs:
           xcodebuild -project Plyx.xcodeproj -scheme Plyx -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build/dd \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tee build/xcodebuild.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/dd/Build/Products/Release-iphoneos/Plyx.app
+            build > build/xcodebuild.log 2>&1 || {
+              grep -E "error:|BUILD FAILED" build/xcodebuild.log | head -50; exit 1; }
+          grep -q "BUILD SUCCEEDED" build/xcodebuild.log
+          test -f build/dd/Build/Products/Release-iphoneos/Plyx.app/Plyx
 
       - name: Package IPA
         run: |
@@ -50,6 +52,7 @@ jobs:
           cp -R build/dd/Build/Products/Release-iphoneos/Plyx.app build/ipa/Payload/
           cd build/ipa && zip -qry ../Plyx.ipa Payload
           ls -lh ../Plyx.ipa
+          unzip -l ../Plyx.ipa | grep -q "Payload/Plyx.app/Plyx$"
 
       - uses: actions/upload-artifact@v4
         with:
