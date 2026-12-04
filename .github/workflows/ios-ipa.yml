@@ -1,0 +1,55 @@
+name: iOS IPA
+
+on:
+  push:
+    branches: [main, "ci/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      # Generic iOS device (arm64, iOS 17+). Unsigned: re-sign when sideloading
+      # (Sideloadly, AltStore, or install-to-iphone.sh for local signed builds).
+      - name: Build Plyx.app
+        run: |
+          set -o pipefail
+          xcodebuild -project Plyx.xcodeproj -scheme Plyx -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build/xcodebuild.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/dd/Build/Products/Release-iphoneos/Plyx.app
+
+      - name: Package IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/dd/Build/Products/Release-iphoneos/Plyx.app build/ipa/Payload/
+          cd build/ipa && zip -qry ../Plyx.ipa Payload
+          ls -lh ../Plyx.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Plyx-ipa-${{ github.sha }}
+          path: build/Plyx.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log
