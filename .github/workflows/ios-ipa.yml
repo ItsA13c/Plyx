@@ -29,7 +29,9 @@ jobs:
 
       - name: Select Xcode
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | grep -viE 'beta|rc' | sort -V | tail -1)"
+          # Newest installed Xcode: the app uses iOS 27 SDK APIs (GCControllerHomeButtonSettingsManager).
+          ls -d /Applications/Xcode_*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)"
           xcodebuild -version
 
       # Generic iOS device (arm64, iOS 17+). Unsigned: re-sign when sideloading
