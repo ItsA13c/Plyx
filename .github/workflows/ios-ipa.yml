@@ -19,6 +19,14 @@ jobs:
         with:
           submodules: recursive
 
+      # PlyxMoonlight's manifest exposes moonlight-common-c through src/public, which
+      # upstream doesn't ship; recreate it with the public API header.
+      - name: Prepare moonlight-common-c public headers
+        run: |
+          pub=Packages/PlyxMoonlight/Vendor/moonlight-common-c/src/public
+          mkdir -p "$pub"
+          [ -e "$pub/Limelight.h" ] || ln -s ../Limelight.h "$pub/Limelight.h"
+
       - name: Select Xcode
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
