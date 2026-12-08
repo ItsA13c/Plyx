@@ -35,62 +35,80 @@ struct PlyxApp: App {
 struct RootContainerView: View {
     @Bindable var store: AppStore
 
+    private var isHomeActive: Bool {
+        switch store.activeScreen {
+        case .home:
+            return true
+        case .gameDetail(let gameID):
+            return store.game(withID: gameID) == nil
+        case .moonlightStream(_, let hostID, _):
+            return store.moonlightHost(withID: hostID) == nil
+        case .cellwarpStream(_, let hostID, _, _):
+            return store.cellwarpHost(withID: hostID) == nil
+        case .configurator, .gfnStream, .onboarding:
+            return false
+        }
+    }
+
     var body: some View {
         ZStack {
-            switch store.activeScreen {
-            case .home:
-                ConsoleHomeView(store: store)
+            // Keep Home mounted so its horizontal poster shelf preserves exact scroll
+            // offset when returning from Game Detail, Configurator, or a stream.
+            ConsoleHomeView(store: store)
+                .allowsHitTesting(isHomeActive)
+                .accessibilityHidden(!isHomeActive)
+                .zIndex(0)
+
+            Group {
+                switch store.activeScreen {
+                case .home:
+                    EmptyView()
+                case .gameDetail(let gameID):
+                    if let game = store.game(withID: gameID) {
+                        GameDetailCardView(store: store, game: game)
+                            .transition(.opacity)
+                    }
+                case .configurator(let target, let origin):
+                    ControllerConfiguratorView(store: store, target: target, origin: origin)
+                        .id(target)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                case .gfnStream(let gameID, let gfnGameID):
+                    GFNStreamView(
+                        store: store,
+                        gameID: gameID,
+                        gfnGameID: gfnGameID,
+                        gameTitle: store.game(withID: gameID)?.title ?? "GeForce NOW"
+                    )
                     .transition(.opacity)
-            case .gameDetail(let gameID):
-                if let game = store.game(withID: gameID) {
-                    GameDetailCardView(store: store, game: game)
+                case .moonlightStream(let gameID, let hostID, let appID):
+                    if let host = store.moonlightHost(withID: hostID) {
+                        MoonlightStreamView(
+                            store: store,
+                            gameID: gameID,
+                            host: host,
+                            appID: appID,
+                            gameTitle: store.game(withID: gameID)?.title ?? "Moonlight"
+                        )
                         .transition(.opacity)
-                } else {
-                    ConsoleHomeView(store: store)
+                    }
+                case .cellwarpStream(let gameID, let hostID, let appID, let address):
+                    if let host = store.cellwarpHost(withID: hostID) {
+                        CellWarpStreamView(
+                            store: store,
+                            gameID: gameID,
+                            host: host,
+                            address: address,
+                            appID: appID,
+                            gameTitle: store.game(withID: gameID)?.title ?? "CellWarp"
+                        )
+                        .transition(.opacity)
+                    }
+                case .onboarding:
+                    OnboardingWizardView(store: store)
+                        .transition(.opacity)
                 }
-            case .configurator(let target, let origin):
-                ControllerConfiguratorView(store: store, target: target, origin: origin)
-                    .id(target)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            case .gfnStream(let gameID, let gfnGameID):
-                GFNStreamView(
-                    store: store,
-                    gameID: gameID,
-                    gfnGameID: gfnGameID,
-                    gameTitle: store.game(withID: gameID)?.title ?? "GeForce NOW"
-                )
-                .transition(.opacity)
-            case .moonlightStream(let gameID, let hostID, let appID):
-                if let host = store.moonlightHost(withID: hostID) {
-                    MoonlightStreamView(
-                        store: store,
-                        gameID: gameID,
-                        host: host,
-                        appID: appID,
-                        gameTitle: store.game(withID: gameID)?.title ?? "Moonlight"
-                    )
-                    .transition(.opacity)
-                } else {
-                    ConsoleHomeView(store: store)
-                }
-            case .cellwarpStream(let gameID, let hostID, let appID, let address):
-                if let host = store.cellwarpHost(withID: hostID) {
-                    CellWarpStreamView(
-                        store: store,
-                        gameID: gameID,
-                        host: host,
-                        address: address,
-                        appID: appID,
-                        gameTitle: store.game(withID: gameID)?.title ?? "CellWarp"
-                    )
-                    .transition(.opacity)
-                } else {
-                    ConsoleHomeView(store: store)
-                }
-            case .onboarding:
-                OnboardingWizardView(store: store)
-                    .transition(.opacity)
             }
+            .zIndex(1)
 
             if let banner = store.statusBanner {
                 VStack {
@@ -107,6 +125,7 @@ struct RootContainerView: View {
                     Spacer()
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
+                .zIndex(2)
             }
         }
         .animation(.easeOut(duration: 0.22), value: store.activeScreen)

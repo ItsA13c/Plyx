@@ -10,7 +10,7 @@ struct ConsoleHomeView: View {
     @State private var isSettingsFocused: Bool = false
 
     private var isHomeNavActive: Bool {
-        !store.showSettingsSheet && !store.showGFNSignInSheet && !store.showGFNCatalogSheet
+        store.activeScreen == .home && !store.showSettingsSheet && !store.showGFNSignInSheet && !store.showGFNCatalogSheet
     }
 
     var body: some View {
