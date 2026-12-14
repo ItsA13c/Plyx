@@ -55,6 +55,12 @@ final class HardwareInputManager {
     var simulatedRightStick: Vec2?
     var simulatedGyro2D: Vec2?
 
+    /// On-screen controller state while any of its controls is touched (nil = idle).
+    /// Merged into the physical controller every tick.
+    @ObservationIgnored var touchControllerSnapshot: RawControllerSnapshot?
+    /// The on-screen controller is on screen, so the stream should see a gamepad.
+    @ObservationIgnored var isTouchControllerShown: Bool = false
+
     /// When true, controller inputs are routed exclusively to the active stream (plus the HUD chord).
     var isStreamingActive: Bool = false
 
@@ -422,6 +428,9 @@ final class HardwareInputManager {
         }
 
         var snapshot = capturePhysicalController()
+        if let touch = touchControllerSnapshot {
+            snapshot = snapshot.merged(with: touch)
+        }
         if let simLT = simulatedLeftTrigger {
             snapshot.leftTrigger = simLT
         }
@@ -458,7 +467,7 @@ final class HardwareInputManager {
             } else {
                 previousButtons = snapshot.pressedButtons
                 lastNavDirection = nil
-                onProcessedInput?(result, isControllerConnected || simulatedLeftTrigger != nil || simulatedGyro2D != nil)
+                onProcessedInput?(result, isControllerConnected || isTouchControllerShown || simulatedLeftTrigger != nil || simulatedGyro2D != nil)
             }
         } else {
             emitNavigationEvents(from: snapshot)

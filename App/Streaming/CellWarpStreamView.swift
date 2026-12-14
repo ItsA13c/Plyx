@@ -22,6 +22,7 @@ struct CellWarpStreamView: View {
     @State private var showMiniStats: Bool = true
     @State private var isKeyboardPresented: Bool = false
     @State private var didLeave: Bool = false
+    @State private var isTouchControllerHidden: Bool = false
 
     var body: some View {
         ZStack {
@@ -61,6 +62,12 @@ struct CellWarpStreamView: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
 
+            StreamTouchControllerLayer(
+                store: store,
+                isActive: session.state == .streaming && !isHUDPresented && !isKeyboardPresented,
+                isHidden: $isTouchControllerHidden
+            )
+
             // Software keyboard: tap the stream (or press B) to hide it.
             StreamKeyboardTapCatcher(isPresented: $isKeyboardPresented)
             StreamKeyboardHost(
@@ -93,7 +100,9 @@ struct CellWarpStreamView: View {
             if showMiniStats && !isHUDPresented {
                 let margins = LandscapeMargins.forOrientation(store.inputManager.currentOrientation)
                 VStack {
+                    if pillAtBottom { Spacer() }
                     HStack {
+                        if pillAtBottom { Spacer() }
                         MiniStreamTelemetryBar(
                             backendLabel: telemetryLabel,
                             accentColor: Color.cellwarpTeal,
@@ -106,13 +115,15 @@ struct CellWarpStreamView: View {
                                 }
                             }
                         )
-                        .padding(.leading, margins.leading)
-                        .padding(.top, 12)
+                        .padding(.leading, pillAtBottom ? 0 : margins.leading)
+                        .padding(.top, pillAtBottom ? 0 : 12)
+                        .padding(.bottom, pillAtBottom ? 6 : 0)
                         Spacer()
                     }
-                    Spacer()
+                    if !pillAtBottom { Spacer() }
                 }
-                .ignoresSafeArea(.container, edges: .horizontal)
+                // With the on-screen controller up, the pill sits bottom-centre, clear of LT/LB.
+                .ignoresSafeArea(.container, edges: pillAtBottom ? [.horizontal, .bottom] : .horizontal)
             }
 
             InStreamTuningHUDView(
@@ -158,6 +169,11 @@ struct CellWarpStreamView: View {
         .onChange(of: isHUDPresented) { _, presented in
             if presented { isKeyboardPresented = false }
         }
+    }
+
+    /// The on-screen controller is up (it owns the top-left corner).
+    private var pillAtBottom: Bool {
+        session.state == .streaming && store.touchControllerWanted && !isTouchControllerHidden
     }
 
     private func resetKeyboard() {

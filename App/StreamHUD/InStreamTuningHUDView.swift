@@ -54,6 +54,8 @@ struct InStreamTuningHUDView: View {
         case invertY
         case miniStats
         case fillScreen
+        case touchController
+        case touchOpacity
         case trackpadEnabled
         case trackpadSensitivity
         case showKeyboard
@@ -104,6 +106,10 @@ struct InStreamTuningHUDView: View {
         if isGFNSession {
             rows.append(.fillScreen)
         } else {
+            rows.append(.touchController)
+            if store.touchControllerMode != .off {
+                rows.append(.touchOpacity)
+            }
             rows.append(.trackpadEnabled)
             if store.moonlightTrackpadEnabled {
                 rows.append(.trackpadSensitivity)
@@ -355,6 +361,16 @@ struct InStreamTuningHUDView: View {
                                         if isGFNSession {
                                             hudToggle("Fill Screen (Crop Bars)", row: .fillScreen, isOn: $store.gfnFillScreen)
                                         } else {
+                                            touchControllerRow
+                                            if store.touchControllerMode != .off {
+                                                hudSlider(
+                                                    "On-Screen Controller Opacity",
+                                                    row: .touchOpacity,
+                                                    value: $store.touchControllerOpacity,
+                                                    range: 0.2...1.0,
+                                                    formatted: { "\(Int(($0 * 100).rounded()))%" }
+                                                )
+                                            }
                                             hudToggle("Screen Trackpad Mouse", row: .trackpadEnabled, isOn: $store.moonlightTrackpadEnabled)
                                             if store.moonlightTrackpadEnabled {
                                                 hudSlider(
@@ -565,6 +581,13 @@ struct InStreamTuningHUDView: View {
             config.twoStageTrigger.fullPullThreshold = min(0.98, max(max(0.50, config.twoStageTrigger.softPullThreshold + 0.1), next))
         case .trackpadSensitivity:
             store.moonlightTrackpadSensitivity = max(0.5, min(4.0, store.moonlightTrackpadSensitivity + Double(d) * 0.2))
+        case .touchController:
+            let all = TouchControllerMode.allCases
+            if let idx = all.firstIndex(of: store.touchControllerMode) {
+                store.touchControllerMode = all[(idx + delta + all.count) % all.count]
+            }
+        case .touchOpacity:
+            store.touchControllerOpacity = max(0.2, min(1.0, store.touchControllerOpacity + Double(d) * 0.1))
         case .footerActions:
             footerCol = (footerCol + delta + 2) % 2
         default:
@@ -586,6 +609,7 @@ struct InStreamTuningHUDView: View {
         case .miniStats: showMiniStats.toggle()
         case .fillScreen: store.gfnFillScreen.toggle()
         case .trackpadEnabled: store.moonlightTrackpadEnabled.toggle()
+        case .touchController: store.touchControllerMode = store.touchControllerMode.next()
         case .showKeyboard:
             showKeyboard()
         case .fixGuideRouting:
@@ -661,6 +685,38 @@ struct InStreamTuningHUDView: View {
         .background(focused ? Color.deckElevated.opacity(0.7) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .controllerFocusRing(focused, accent: store.accentColor, cornerRadius: 10)
         .id(row)
+    }
+
+    /// On-screen controller mode: Auto (no pad connected) / Always / Off.
+    private var touchControllerRow: some View {
+        let focused = isRowFocused(.touchController)
+        return HStack(spacing: 8) {
+            Text("On-Screen Controller")
+                .font(.caption)
+                .foregroundStyle(Color.matteInk.opacity(0.9))
+            Spacer(minLength: 6)
+            HStack(spacing: 4) {
+                ForEach(TouchControllerMode.allCases) { mode in
+                    let selected = store.touchControllerMode == mode
+                    Button {
+                        store.touchControllerMode = mode
+                    } label: {
+                        Text(mode.label)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(selected ? Color.black : Color.matteInk.opacity(0.8))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(selected ? store.accentColor : Color.deckElevated.opacity(0.6), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(focused ? Color.deckElevated.opacity(0.7) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .controllerFocusRing(focused, accent: store.accentColor, cornerRadius: 10)
+        .id(HUDRow.touchController)
     }
 
     private func hudToggle(_ title: String, row: HUDRow, isOn: Binding<Bool>) -> some View {

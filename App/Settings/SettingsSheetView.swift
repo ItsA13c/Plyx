@@ -62,7 +62,7 @@ private enum SettingsRow: Hashable {
     case moonlightNative, moonlightFPS, moonlightBitrate, moonlightHDR
     case cellwarpResolution, cellwarpFPS, cellwarpHDR, cellwarpAudio, cellwarpChooseAddress
     case gfnResolution, gfnFillScreen, gfnUserAgent, gfnCodec, gfnAutoPlay
-    case rumbleFallback, trackpadEnabled, trackpadSensitivity
+    case rumbleFallback, touchController, touchOpacity, trackpadEnabled, trackpadSensitivity
     // Appearance
     case accentColor
 
@@ -145,7 +145,7 @@ struct SettingsSheetView: View {
                 .moonlightNative, .moonlightFPS, .moonlightBitrate, .moonlightHDR,
                 .cellwarpResolution, .cellwarpFPS, .cellwarpHDR, .cellwarpAudio, .cellwarpChooseAddress,
                 .gfnResolution, .gfnFillScreen, .gfnUserAgent, .gfnCodec, .gfnAutoPlay,
-                .rumbleFallback, .trackpadEnabled, .trackpadSensitivity
+                .rumbleFallback, .touchController, .touchOpacity, .trackpadEnabled, .trackpadSensitivity
             ]
         case .appearance:
             return [.accentColor]
@@ -477,6 +477,12 @@ struct SettingsSheetView: View {
                 || (delta > 0)
         case .cellwarpFPS:
             return step(store.cellwarpSettings.fps, in: [60, 120], by: delta) { store.cellwarpSettings.fps = $0 }
+        case .touchController:
+            return step(store.touchControllerMode, in: TouchControllerMode.allCases, by: delta) { store.touchControllerMode = $0 }
+        case .touchOpacity:
+            if delta < 0 && store.touchControllerOpacity <= 0.21 { return false }
+            store.touchControllerOpacity = min(1.0, max(0.2, store.touchControllerOpacity + Double(delta) * 0.1))
+            return true
         case .trackpadSensitivity:
             if delta < 0 && store.moonlightTrackpadSensitivity <= 0.51 { return false }
             store.moonlightTrackpadSensitivity = min(4.0, max(0.5, store.moonlightTrackpadSensitivity + Double(delta) * 0.2))
@@ -594,6 +600,8 @@ struct SettingsSheetView: View {
         case .rumbleFallback: store.moonlightTapticRumbleFallback.toggle()
         case .trackpadEnabled: store.moonlightTrackpadEnabled.toggle()
         case .trackpadSensitivity: break
+        case .touchController: store.touchControllerMode = store.touchControllerMode.next()
+        case .touchOpacity: break
         case .accentColor: store.accentColorChoice = cycle(store.accentColorChoice, in: AppAccentColor.allCases)
         }
     }
@@ -1786,6 +1794,49 @@ struct SettingsSheetView: View {
                         .background(isFocused(.rumbleFallback) ? Color.deckElevated.opacity(0.6) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .controllerFocusRing(isFocused(.rumbleFallback), accent: store.accentColor, cornerRadius: 10)
                         .id(rowID(.rumbleFallback))
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("On-Screen Controller")
+                                .font(.subheadline)
+                                .foregroundStyle(Color.matteInk)
+                            Spacer()
+                            Picker("On-Screen Controller", selection: $store.touchControllerMode) {
+                                ForEach(TouchControllerMode.allCases) { mode in
+                                    Text(mode.label).tag(mode)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(maxWidth: 220)
+                        }
+                        Text("Steam Link-style touch controls. Auto shows them only when no controller is connected. Double-tap a stick to click it; tap the eye to hide them.")
+                            .font(.caption)
+                            .foregroundStyle(Color.matteMuted)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(isFocused(.touchController) ? Color.deckElevated.opacity(0.6) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .controllerFocusRing(isFocused(.touchController), accent: store.accentColor, cornerRadius: 10)
+                    .id(rowID(.touchController))
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("On-Screen Controller Opacity")
+                                .font(.subheadline)
+                                .foregroundStyle(Color.matteInk)
+                            Spacer()
+                            Text("\(Int((store.touchControllerOpacity * 100).rounded()))%")
+                                .font(ConsoleType.mono(12, weight: .semibold))
+                                .foregroundStyle(store.accentColor)
+                        }
+                        Slider(value: $store.touchControllerOpacity, in: 0.2...1.0, step: 0.05)
+                            .tint(store.accentColor)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(isFocused(.touchOpacity) ? Color.deckElevated.opacity(0.6) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .controllerFocusRing(isFocused(.touchOpacity), accent: store.accentColor, cornerRadius: 10)
+                    .id(rowID(.touchOpacity))
 
                     Toggle("Whole-Screen Trackpad Mouse", isOn: $store.moonlightTrackpadEnabled)
                         .font(.subheadline)

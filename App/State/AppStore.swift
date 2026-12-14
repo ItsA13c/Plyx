@@ -115,6 +115,15 @@ final class AppStore {
         didSet { UserDefaults.standard.set(moonlightTrackpadSensitivity, forKey: "plyx.moonlight.trackpadSensitivity") }
     }
 
+    /// On-screen controller (Steam Link style): Auto = only without a hardware pad.
+    var touchControllerMode: TouchControllerMode {
+        didSet { UserDefaults.standard.set(touchControllerMode.rawValue, forKey: "plyx.touchController.mode") }
+    }
+
+    var touchControllerOpacity: Double {
+        didSet { UserDefaults.standard.set(touchControllerOpacity, forKey: "plyx.touchController.opacity") }
+    }
+
     var cellwarpSettings: CellWarpStreamSettings {
         didSet {
             if let data = try? JSONEncoder().encode(cellwarpSettings) {
@@ -186,6 +195,10 @@ final class AppStore {
         }
         let savedTrackpadSens = UserDefaults.standard.double(forKey: "plyx.moonlight.trackpadSensitivity")
         self.moonlightTrackpadSensitivity = savedTrackpadSens > 0 ? savedTrackpadSens : 1.8
+        self.touchControllerMode = UserDefaults.standard.string(forKey: "plyx.touchController.mode")
+            .flatMap(TouchControllerMode.init(rawValue:)) ?? .auto
+        let savedTouchOpacity = UserDefaults.standard.double(forKey: "plyx.touchController.opacity")
+        self.touchControllerOpacity = savedTouchOpacity > 0 ? savedTouchOpacity : 0.6
 
         if let data = UserDefaults.standard.data(forKey: "plyx.moonlight.settings"),
            let decoded = try? JSONDecoder().decode(MoonlightStreamSettings.self, from: data) {

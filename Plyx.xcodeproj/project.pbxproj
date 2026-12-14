@@ -15,6 +15,7 @@
 		34B7E5A3B8CABCF52FB434DE /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98585F2E77EB19A9C8183EE /* AppStore.swift */; };
 		3556332D2AF216DAE5B69681 /* HardwareInputManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82E8D18ECDD88E91893F9A80 /* HardwareInputManager.swift */; };
 		35AEE1C259D1352FC58E6CD6 /* MoonlightTrackpadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA898675A02655D5304360E0 /* MoonlightTrackpadView.swift */; };
+		2D3318D1E76F10C930027405 /* TouchControllerOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0176FA66EB042873F3A18B7D /* TouchControllerOverlay.swift */; };
 		4932C925FC6A61B32D002EE6 /* PlyxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C2432708AEB71B4BC76CB9 /* PlyxApp.swift */; };
 		498A27649D5D1614B3F38396 /* SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C6D179B4D3AB65270AEFA55 /* SettingsSheetView.swift */; };
 		6F9683F0FE2775B0F7F1E073 /* ArtworkImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFFFB6E30EFA3F9C82D82F56 /* ArtworkImageCache.swift */; };
@@ -57,6 +58,7 @@
 		AFFFB6E30EFA3F9C82D82F56 /* ArtworkImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkImageCache.swift; sourceTree = "<group>"; };
 		BCBFE794440BDF45AFAE57E0 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
 		CA898675A02655D5304360E0 /* MoonlightTrackpadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonlightTrackpadView.swift; sourceTree = "<group>"; };
+		0176FA66EB042873F3A18B7D /* TouchControllerOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchControllerOverlay.swift; sourceTree = "<group>"; };
 		D532243B5A4759AADD5F9E22 /* GenericControllerDiagramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenericControllerDiagramView.swift; sourceTree = "<group>"; };
 		DF65DCC3C129232454AC2C57 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E2E00A0756F86A236EF24F05 /* GFNSignInAndCatalogSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GFNSignInAndCatalogSheet.swift; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 				5EBDC113ABE7A1568FF0AC23 /* GFNStreamView.swift */,
 				23763FDB48AD342C3A5767BA /* MoonlightStreamView.swift */,
 				CA898675A02655D5304360E0 /* MoonlightTrackpadView.swift */,
+				0176FA66EB042873F3A18B7D /* TouchControllerOverlay.swift */,
 				1162FA4C798D47389F342182 /* StreamKeyboard.swift */,
 			);
 			path = Streaming;
@@ -316,6 +319,7 @@
 				C3CA3B6368E9D1036BAA416A /* LayoutMetrics.swift in Sources */,
 				7546046279C3E1813AEF78E3 /* MoonlightStreamView.swift in Sources */,
 				35AEE1C259D1352FC58E6CD6 /* MoonlightTrackpadView.swift in Sources */,
+				2D3318D1E76F10C930027405 /* TouchControllerOverlay.swift in Sources */,
 				9B931C4B87EF70BC3846D7AD /* OnboardingWizardView.swift in Sources */,
 				4932C925FC6A61B32D002EE6 /* PlyxApp.swift in Sources */,
 				498A27649D5D1614B3F38396 /* SettingsSheetView.swift in Sources */,
