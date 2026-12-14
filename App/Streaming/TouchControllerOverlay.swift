@@ -8,8 +8,13 @@ import PlyxInputEngine
 struct TouchControllerOverlay: UIViewRepresentable {
     let isEnabled: Bool
     let opacity: Double
-    let onState: (RawControllerSnapshot?) -> Void
-    let onHide: () -> Void
+    var customization: TouchLayoutCustomization = .standard
+    /// Layout editor: drag groups around instead of playing.
+    var isEditing: Bool = false
+    var editAccent: UIColor = .white
+    var onState: (RawControllerSnapshot?) -> Void = { _ in }
+    var onHide: () -> Void = {}
+    var onCustomize: (TouchLayoutCustomization) -> Void = { _ in }
 
     func makeUIView(context: Context) -> TouchControllerView {
         let view = TouchControllerView()
@@ -20,6 +25,10 @@ struct TouchControllerOverlay: UIViewRepresentable {
     func updateUIView(_ view: TouchControllerView, context: Context) {
         view.onState = onState
         view.onHide = onHide
+        view.onCustomize = onCustomize
+        view.isEditing = isEditing
+        view.editAccent = editAccent
+        view.customization = customization
         view.baseOpacity = CGFloat(opacity)
         view.isControllerEnabled = isEnabled
     }
@@ -32,6 +41,24 @@ struct TouchControllerOverlay: UIViewRepresentable {
 final class TouchControllerView: UIView {
     var onState: ((RawControllerSnapshot?) -> Void)?
     var onHide: (() -> Void)?
+    var onCustomize: ((TouchLayoutCustomization) -> Void)?
+    var isEditing = false {
+        didSet { if oldValue != isEditing { releaseAll(); setNeedsDisplay() } }
+    }
+    var customization: TouchLayoutCustomization = .standard {
+        didSet { if oldValue != customization && drag == nil { setNeedsLayout() } }
+    }
+
+    /// Layout-editor drag in progress.
+    private struct Drag {
+        let touch: ObjectIdentifier
+        let group: TouchControlGroup
+        let start: CGPoint
+        let layout: TouchControllerLayout
+    }
+    private var drag: Drag?
+    var editAccent: UIColor = .white
+    private var selectedGroup: TouchControlGroup?
     var baseOpacity: CGFloat = 0.6 { didSet { if oldValue != baseOpacity { applyFade() } } }
     var isControllerEnabled: Bool = false {
         didSet {
@@ -65,10 +92,12 @@ final class TouchControllerView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        guard drag == nil else { return }
         let insets = safeAreaInsets
         let layout = TouchControllerLayout(
             size: bounds.size,
-            safeInsets: TouchInsets(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right)
+            safeInsets: TouchInsets(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right),
+            customization: customization
         )
         if layout != model.layout {
             releaseAll()
@@ -86,10 +115,21 @@ final class TouchControllerView: UIView {
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         guard isControllerEnabled else { return false }
+        if isEditing { return model.layout.group(at: point) != nil }
         return model.layout.hit(point) != nil
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if isEditing {
+            guard drag == nil, let touch = touches.first else { return }
+            let p = touch.location(in: self)
+            guard let group = model.layout.group(at: p) else { return }
+            drag = Drag(touch: ObjectIdentifier(touch), group: group, start: p, layout: model.layout)
+            selectedGroup = group
+            haptic.impactOccurred(intensity: 0.6)
+            setNeedsDisplay()
+            return
+        }
         var pressed = false
         for touch in touches {
             let id = nextTouchID
@@ -107,6 +147,14 @@ final class TouchControllerView: UIView {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if isEditing {
+            guard let drag, let touch = touches.first(where: { ObjectIdentifier($0) == drag.touch }) else { return }
+            let p = touch.location(in: self)
+            let custom = drag.layout.moving(drag.group, by: p.x - drag.start.x, p.y - drag.start.y)
+            model = TouchControllerState(layout: TouchControllerLayout(size: drag.layout.size, safeInsets: drag.layout.safeInsets, customization: custom))
+            setNeedsDisplay()
+            return
+        }
         let before = model.snapshot().pressedButtons
         for touch in touches {
             guard let id = touchIDs[ObjectIdentifier(touch)] else { continue }
@@ -128,6 +176,13 @@ final class TouchControllerView: UIView {
     }
 
     private func endTouches(_ touches: Set<UITouch>) {
+        if isEditing {
+            guard let d = drag, touches.contains(where: { ObjectIdentifier($0) == d.touch }) else { return }
+            drag = nil
+            customization = model.layout.customization
+            onCustomize?(model.layout.customization)
+            return
+        }
         var hide = false
         for touch in touches {
             guard let id = touchIDs.removeValue(forKey: ObjectIdentifier(touch)) else { continue }
@@ -139,6 +194,7 @@ final class TouchControllerView: UIView {
 
     private func releaseAll() {
         touchIDs.removeAll()
+        drag = nil
         model.cancelAll()
         if lastSent != nil {
             lastSent = nil
@@ -164,7 +220,7 @@ final class TouchControllerView: UIView {
         fadeWork?.cancel()
         layer.removeAllAnimations()
         alpha = baseOpacity
-        guard !model.isTouching else { return }
+        guard !model.isTouching, !isEditing else { return }
         let work = DispatchWorkItem { [weak self] in
             guard let self, !self.model.isTouching else { return }
             UIView.animate(withDuration: 0.6) { self.alpha = self.baseOpacity * self.idleFraction }
@@ -184,6 +240,22 @@ final class TouchControllerView: UIView {
         let layout = model.layout
         let held = model.heldKinds
         let sticks = model.activeSticks
+
+        if isEditing {
+            for group in TouchControlGroup.allCases {
+                let box = layout.frame(of: group).insetBy(dx: -6, dy: -6)
+                guard !box.isNull else { continue }
+                let path = UIBezierPath(roundedRect: box, cornerRadius: 12)
+                path.setLineDash([6, 5], count: 2, phase: 0)
+                path.lineWidth = group == selectedGroup ? 2.5 : 1
+                (group == selectedGroup ? editAccent : UIColor.white.withAlphaComponent(0.35)).setStroke()
+                if group == selectedGroup {
+                    editAccent.withAlphaComponent(0.12).setFill()
+                    path.fill()
+                }
+                path.stroke()
+            }
+        }
 
         for el in layout.elements {
             switch el.kind {
@@ -377,6 +449,7 @@ struct StreamTouchControllerLayer: View {
             TouchControllerOverlay(
                 isEnabled: shown && !isHidden,
                 opacity: store.touchControllerOpacity,
+                customization: store.touchControllerLayout,
                 onState: { store.inputManager.touchControllerSnapshot = $0 },
                 onHide: { isHidden = true }
             )
@@ -395,6 +468,84 @@ struct StreamTouchControllerLayer: View {
         .onDisappear {
             store.inputManager.isTouchControllerShown = false
             store.inputManager.touchControllerSnapshot = nil
+        }
+    }
+}
+
+
+/// Full-screen editor: drag each group of on-screen controls where you want
+/// it, change the size, or reset. Saved immediately to settings.
+struct TouchControllerLayoutEditor: View {
+    @Bindable var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(white: 0.16), Color(white: 0.07)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+
+            TouchControllerOverlay(
+                isEnabled: true,
+                opacity: 1,
+                customization: store.touchControllerLayout,
+                isEditing: true,
+                editAccent: UIColor(store.accentColor),
+                onCustomize: { store.touchControllerLayout = $0 }
+            )
+            .ignoresSafeArea()
+
+            VStack(spacing: 10) {
+                Text("Drag the controls to move them")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                HStack(spacing: 8) {
+                    Text("Size")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.8))
+                    Slider(value: $store.touchControllerLayout.scale, in: TouchLayoutCustomization.scaleRange, step: 0.05)
+                        .tint(store.accentColor)
+                        .frame(width: 150)
+                    Text("\(Int((store.touchControllerLayout.scale * 100).rounded()))%")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.8))
+                        .frame(width: 40, alignment: .trailing)
+                }
+                HStack(spacing: 10) {
+                    Button("Reset") {
+                        store.touchControllerLayout = .standard
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Color.white.opacity(0.14), in: Capsule())
+                    .disabled(store.touchControllerLayout.isStandard)
+
+                    Button("Done") { dismiss() }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(store.accentColorChoice.onAccentForeground)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 8)
+                        .background(store.accentColor, in: Capsule())
+                }
+            }
+            .padding(14)
+            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 1))
+            .offset(y: 30)
+        }
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+        .onControllerNav(store.inputManager) { event in
+            switch event {
+            case .back, .confirm:
+                dismiss()
+            case .tertiaryAction:
+                store.touchControllerLayout = .standard
+            default:
+                break
+            }
+            return true
         }
     }
 }

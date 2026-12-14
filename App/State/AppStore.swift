@@ -124,6 +124,15 @@ final class AppStore {
         didSet { UserDefaults.standard.set(touchControllerOpacity, forKey: "plyx.touchController.opacity") }
     }
 
+    /// Where the user has moved the on-screen controls (Settings → Controls).
+    var touchControllerLayout: TouchLayoutCustomization {
+        didSet {
+            if let data = try? JSONEncoder().encode(touchControllerLayout) {
+                UserDefaults.standard.set(data, forKey: "plyx.touchController.layout")
+            }
+        }
+    }
+
     var cellwarpSettings: CellWarpStreamSettings {
         didSet {
             if let data = try? JSONEncoder().encode(cellwarpSettings) {
@@ -199,6 +208,8 @@ final class AppStore {
             .flatMap(TouchControllerMode.init(rawValue:)) ?? .auto
         let savedTouchOpacity = UserDefaults.standard.double(forKey: "plyx.touchController.opacity")
         self.touchControllerOpacity = savedTouchOpacity > 0 ? savedTouchOpacity : 0.6
+        self.touchControllerLayout = UserDefaults.standard.data(forKey: "plyx.touchController.layout")
+            .flatMap { try? JSONDecoder().decode(TouchLayoutCustomization.self, from: $0) } ?? .standard
 
         if let data = UserDefaults.standard.data(forKey: "plyx.moonlight.settings"),
            let decoded = try? JSONDecoder().decode(MoonlightStreamSettings.self, from: data) {

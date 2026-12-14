@@ -54,6 +54,7 @@ private enum SettingsRow: Hashable {
     case gfnGame(Int)
     // Controls
     case guideRouting
+    case touchLayout
     case standardProfile
     case sharedProfile(Int)
     case newProfile                   // cols: New, Import
@@ -106,6 +107,7 @@ struct SettingsSheetView: View {
     @State private var isPairingCellWarp: Bool = false
 
     @State private var showNewProfilePrompt = false
+    @State private var showTouchLayoutEditor = false
     @State private var newProfileName = ""
 
     private var showFocusRing: Bool {
@@ -135,6 +137,7 @@ struct SettingsSheetView: View {
         case .controls:
             var rows: [SettingsRow] = []
             if store.inputManager.isControllerConnected { rows.append(.guideRouting) }
+            rows.append(.touchLayout)
             rows.append(.standardProfile)
             rows += store.sharedProfiles.indices.map { .sharedProfile($0) }
             rows.append(.newProfile)
@@ -555,6 +558,8 @@ struct SettingsSheetView: View {
 
         case .guideRouting:
             store.inputManager.openHomeButtonSettings()
+        case .touchLayout:
+            showTouchLayoutEditor = true
         case .standardProfile:
             store.openConfigurator(.standard, origin: .settings)
         case .sharedProfile(let index):
@@ -1318,7 +1323,39 @@ struct SettingsSheetView: View {
                         }
                         .id(rowID(.guideRouting))
                     }
+
+                    HStack(spacing: 12) {
+                        Image(systemName: "hand.tap")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(store.accentColor)
+                            .frame(width: 8)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("On-Screen Controller Layout")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.matteInk)
+                            Text(store.touchControllerLayout.isStandard
+                                 ? "Standard placement"
+                                 : "Custom placement · \(Int((store.touchControllerLayout.scale * 100).rounded()))% size")
+                                .font(.caption2)
+                                .foregroundStyle(Color.matteMuted)
+                        }
+                        Spacer()
+                        Button("Rearrange") {
+                            showTouchLayoutEditor = true
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.matteInk)
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 8)
+                        .background(Color.deckElevated, in: Capsule())
+                        .controllerCapsuleFocusRing(isFocused(.touchLayout), accent: store.accentColor)
+                        .buttonStyle(.plain)
+                    }
+                    .id(rowID(.touchLayout))
                 }
+            }
+            .fullScreenCover(isPresented: $showTouchLayoutEditor) {
+                TouchControllerLayoutEditor(store: store)
             }
 
             matteGroup(title: "Default") {

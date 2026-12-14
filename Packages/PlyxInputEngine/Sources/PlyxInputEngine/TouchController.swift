@@ -30,6 +30,47 @@ public enum TouchControlShape: Equatable, Sendable {
     case cross
 }
 
+/// Controls that move together in the layout editor.
+public enum TouchControlGroup: String, Codable, CaseIterable, Sendable {
+    case leftShoulder, rightShoulder, leftStick, rightStick, dpad, faceButtons, centerButtons
+
+    public var displayName: String {
+        switch self {
+        case .leftShoulder: return "LT / LB"
+        case .rightShoulder: return "RT / RB"
+        case .leftStick: return "Left Stick"
+        case .rightStick: return "Right Stick"
+        case .dpad: return "D-Pad"
+        case .faceButtons: return "A B X Y"
+        case .centerButtons: return "View / Guide / Menu"
+        }
+    }
+}
+
+/// User placement of the on-screen controls, saved in settings. Offsets are
+/// fractions of the screen size so a layout carries across devices.
+public struct TouchLayoutCustomization: Codable, Equatable, Sendable {
+    public var offsets: [String: Vec2]
+    /// Size multiplier for every control.
+    public var scale: Double
+
+    public static let standard = TouchLayoutCustomization()
+    public static let scaleRange: ClosedRange<Double> = 0.75...1.4
+
+    public init(offsets: [String: Vec2] = [:], scale: Double = 1) {
+        self.offsets = offsets
+        self.scale = scale
+    }
+
+    public func offset(for group: TouchControlGroup) -> Vec2 {
+        offsets[group.rawValue] ?? .zero
+    }
+
+    public var isStandard: Bool {
+        abs(scale - 1) < 0.001 && offsets.values.allSatisfy { $0 == .zero }
+    }
+}
+
 public struct TouchControlElement: Equatable, Sendable {
     public var kind: TouchControlKind
     public var frame: CGRect
@@ -37,6 +78,18 @@ public struct TouchControlElement: Equatable, Sendable {
     public var label: String
 
     public var center: CGPoint { CGPoint(x: frame.midX, y: frame.midY) }
+
+    public var group: TouchControlGroup {
+        switch kind {
+        case .trigger(.left), .button(.leftShoulder): return .leftShoulder
+        case .trigger(.right), .button(.rightShoulder): return .rightShoulder
+        case .stick(.left): return .leftStick
+        case .stick(.right): return .rightStick
+        case .dpad: return .dpad
+        case .button(.a), .button(.b), .button(.x), .button(.y): return .faceButtons
+        default: return .centerButtons
+        }
+    }
 }
 
 public struct TouchControllerLayout: Equatable, Sendable {
@@ -45,16 +98,22 @@ public struct TouchControllerLayout: Equatable, Sendable {
     public var unit: CGFloat
     public var stickRadius: CGFloat
     public var elements: [TouchControlElement]
-    /// Regions where a touch spawns the floating stick (under the other controls).
-    public var stickZones: [TouchStickSide: CGRect]
+    public var customization: TouchLayoutCustomization
+    public var safeInsets: TouchInsets
 
-    public init(size: CGSize, safeInsets: TouchInsets = .zero) {
+    public init(size: CGSize, safeInsets: TouchInsets = .zero, customization: TouchLayoutCustomization = .standard) {
         self.size = size
+        self.customization = customization
+        self.safeInsets = safeInsets
         let w = size.width, h = size.height
-        let u = min(max(h * 0.135, 44), 66)
+        let scale = CGFloat(min(max(customization.scale, TouchLayoutCustomization.scaleRange.lowerBound), TouchLayoutCustomization.scaleRange.upperBound))
+        // Default positions use the standard size; the scale grows controls in place.
+        let u0 = min(max(h * 0.135, 44), 66)
+        let u = u0 * scale
         unit = u
         stickRadius = u * 1.15
-        let m = u * 0.55
+        let r0 = u0 * 1.15
+        let m = u0 * 0.55
         let left = safeInsets.left + m
         let right = w - safeInsets.right - m
         let top = safeInsets.top + m * 0.5
@@ -70,9 +129,9 @@ public struct TouchControllerLayout: Equatable, Sendable {
         }
 
         // Shoulders: trigger on top, bumper under it, in each top corner.
-        let ltC = CGPoint(x: left + u * 0.875, y: top + u * 0.4)
+        let ltC = CGPoint(x: left + u0 * 0.875, y: top + u0 * 0.4)
         let lbC = CGPoint(x: ltC.x, y: ltC.y + u * 0.95)
-        let rtC = CGPoint(x: right - u * 0.875, y: ltC.y)
+        let rtC = CGPoint(x: right - u0 * 0.875, y: ltC.y)
         let rbC = CGPoint(x: rtC.x, y: lbC.y)
         pill(.trigger(.left), ltC, "LT")
         pill(.button(.leftShoulder), lbC, "LB")
@@ -80,14 +139,15 @@ public struct TouchControllerLayout: Equatable, Sendable {
         pill(.button(.rightShoulder), rbC, "RB")
 
         // Left stick upper-left, D-pad lower-left (Xbox layout); mirrored on the right.
-        let lStick = CGPoint(x: left + stickRadius + u * 0.2, y: max(lbC.y + u * 0.6 + stickRadius, h * 0.52))
+        let lStick = CGPoint(x: left + r0 + u0 * 0.2, y: max(ltC.y + u0 * 1.55 + r0, h * 0.52))
         let dpadD = u * 2.5
-        let dpadC = CGPoint(x: lStick.x + stickRadius + u * 0.1 + dpadD / 2, y: bottom - dpadD / 2 + u * 0.15)
-        let faceC = CGPoint(x: right - u * 1.55, y: lStick.y - u * 0.1)
-        let rStick = CGPoint(x: faceC.x - stickRadius * 1.6, y: bottom - stickRadius + u * 0.2)
+        let dpadC = CGPoint(x: lStick.x + r0 + u0 * 0.1 + u0 * 1.25, y: bottom - u0 * 1.25 + u0 * 0.15)
+        let faceC = CGPoint(x: right - u0 * 1.55, y: lStick.y - u0 * 0.1)
+        let rStick = CGPoint(x: faceC.x - r0 * 1.6, y: bottom - r0 + u0 * 0.2)
 
-        els.append(TouchControlElement(kind: .stick(.left), frame: CGRect(x: lStick.x - stickRadius, y: lStick.y - stickRadius, width: stickRadius * 2, height: stickRadius * 2), shape: .circle, label: "L"))
-        els.append(TouchControlElement(kind: .stick(.right), frame: CGRect(x: rStick.x - stickRadius, y: rStick.y - stickRadius, width: stickRadius * 2, height: stickRadius * 2), shape: .circle, label: "R"))
+        let sr = stickRadius
+        els.append(TouchControlElement(kind: .stick(.left), frame: CGRect(x: lStick.x - sr, y: lStick.y - sr, width: sr * 2, height: sr * 2), shape: .circle, label: "L"))
+        els.append(TouchControlElement(kind: .stick(.right), frame: CGRect(x: rStick.x - sr, y: rStick.y - sr, width: sr * 2, height: sr * 2), shape: .circle, label: "R"))
         els.append(TouchControlElement(kind: .dpad, frame: CGRect(x: dpadC.x - dpadD / 2, y: dpadC.y - dpadD / 2, width: dpadD, height: dpadD), shape: .cross, label: ""))
 
         let off = u * 1.05
@@ -97,19 +157,28 @@ public struct TouchControllerLayout: Equatable, Sendable {
         circle(.button(.b), CGPoint(x: faceC.x + off, y: faceC.y), u, "B")
 
         // View / Guide / Menu across the top centre, hide toggle under Guide.
-        let midY = top + u * 0.4
+        let midY = top + u0 * 0.4
         let small = u * 0.72
         circle(.button(.options), CGPoint(x: w / 2 - u * 1.1, y: midY), small, "View")
         circle(.button(.home), CGPoint(x: w / 2, y: midY), small, "Guide")
         circle(.button(.menu), CGPoint(x: w / 2 + u * 1.1, y: midY), small, "Menu")
         circle(.hide, CGPoint(x: w / 2, y: midY + u * 0.85), u * 0.55, "Hide")
 
+        // Apply the user's placement, then keep every group fully on screen.
+        let bounds = CGRect(origin: .zero, size: size)
+        for group in TouchControlGroup.allCases {
+            let idx = els.indices.filter { els[$0].group == group }
+            guard !idx.isEmpty else { continue }
+            let o = customization.offset(for: group)
+            var dx = CGFloat(o.x) * w, dy = CGFloat(o.y) * h
+            let box = idx.map { els[$0].frame }.reduce(CGRect.null) { $0.union($1) }.offsetBy(dx: dx, dy: dy)
+            if box.minX < bounds.minX { dx += bounds.minX - box.minX }
+            if box.maxX > bounds.maxX { dx -= box.maxX - bounds.maxX }
+            if box.minY < bounds.minY { dy += bounds.minY - box.minY }
+            if box.maxY > bounds.maxY { dy -= box.maxY - bounds.maxY }
+            for i in idx { els[i].frame = els[i].frame.offsetBy(dx: dx, dy: dy) }
+        }
         elements = els
-        let zoneTop = lbC.y + u * 0.5
-        stickZones = [
-            .left: CGRect(x: 0, y: zoneTop, width: w * 0.42, height: h - zoneTop),
-            .right: CGRect(x: w * 0.58, y: zoneTop, width: w * 0.42, height: h - zoneTop)
-        ]
     }
 
     public func element(_ kind: TouchControlKind) -> TouchControlElement? {
@@ -117,7 +186,8 @@ public struct TouchControllerLayout: Equatable, Sendable {
     }
 
     /// The control a new touch at `point` grabs, or nil (the touch falls through,
-    /// e.g. to the trackpad). Buttons win over stick zones; hit areas get some slop.
+    /// e.g. to the trackpad). Buttons win; otherwise a touch near a stick's
+    /// resting spot spawns that (floating) stick under the thumb.
     public func hit(_ point: CGPoint) -> TouchControlKind? {
         var best: (TouchControlKind, CGFloat)?
         for el in elements {
@@ -133,10 +203,46 @@ public struct TouchControllerLayout: Equatable, Sendable {
             if best == nil || d < best!.1 { best = (el.kind, d) }
         }
         if let best { return best.0 }
-        for side in TouchStickSide.allCases where stickZones[side]?.contains(point) == true {
-            return .stick(side)
+        var nearest: (TouchControlKind, CGFloat)?
+        for el in elements {
+            guard case .stick = el.kind else { continue }
+            let d = hypot(point.x - el.center.x, point.y - el.center.y)
+            if d <= stickRadius * 2.5, nearest == nil || d < nearest!.1 { nearest = (el.kind, d) }
         }
-        return nil
+        return nearest?.0
+    }
+
+    /// Group under a point, for the layout editor (stick bases count).
+    public func group(at point: CGPoint) -> TouchControlGroup? {
+        var best: (TouchControlGroup, CGFloat)?
+        for el in elements {
+            let r = el.frame.insetBy(dx: -unit * 0.2, dy: -unit * 0.2)
+            guard r.contains(point) else { continue }
+            let d = hypot(point.x - el.center.x, point.y - el.center.y)
+            if best == nil || d < best!.1 { best = (el.group, d) }
+        }
+        return best?.0
+    }
+
+    /// Customization with `group` dragged by (dx, dy) points, stored as the
+    /// position the group actually ends up at (on-screen clamping included).
+    public func moving(_ group: TouchControlGroup, by dx: CGFloat, _ dy: CGFloat) -> TouchLayoutCustomization {
+        guard size.width > 0, size.height > 0 else { return customization }
+        var c = customization
+        c.offsets[group.rawValue] = nil
+        let home = TouchControllerLayout(size: size, safeInsets: safeInsets, customization: c).frame(of: group)
+        let now = frame(of: group)
+        let o = Vec2(x: Float((now.minX + dx - home.minX) / size.width), y: Float((now.minY + dy - home.minY) / size.height))
+        c.offsets[group.rawValue] = o
+        // Re-measure so a drag past the edge saves where the group really stopped.
+        let landed = TouchControllerLayout(size: size, safeInsets: safeInsets, customization: c).frame(of: group)
+        c.offsets[group.rawValue] = Vec2(x: Float((landed.minX - home.minX) / size.width), y: Float((landed.minY - home.minY) / size.height))
+        return c
+    }
+
+    /// Bounding box of a group, for the editor's highlight.
+    public func frame(of group: TouchControlGroup) -> CGRect {
+        elements.filter { $0.group == group }.map(\.frame).reduce(CGRect.null) { $0.union($1) }
     }
 
     /// Face button under a sliding finger (no slop, so sliding is deliberate).

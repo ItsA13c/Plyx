@@ -143,4 +143,50 @@ final class TouchControllerTests: XCTestCase {
         XCTAssertEqual(m.leftTrigger, 0.4)
         XCTAssertEqual(m.rightTrigger, 1)
     }
+
+    func testCustomPlacementMovesWholeGroupAndStaysOnScreen() {
+        let base = phone
+        let custom = base.moving(.faceButtons, by: -100, 40)
+        let moved = TouchControllerLayout(size: base.size, safeInsets: base.safeInsets, customization: custom)
+        let a0 = base.element(.button(.a))!.center, a1 = moved.element(.button(.a))!.center
+        let y0 = base.element(.button(.y))!.center, y1 = moved.element(.button(.y))!.center
+        XCTAssertEqual(a1.x - a0.x, -100, accuracy: 0.01)
+        XCTAssertEqual(a1.y - a0.y, 40, accuracy: 0.01)
+        XCTAssertEqual(y1.x - y0.x, -100, accuracy: 0.01)
+        XCTAssertEqual(moved.element(.dpad), base.element(.dpad), "other groups stay put")
+        XCTAssertEqual(moved.hit(a1), .button(.a))
+
+        // Dragging far off screen pins the group to the edge and saves that spot.
+        let pinned = moved.moving(.faceButtons, by: 5000, 5000)
+        let p = TouchControllerLayout(size: base.size, safeInsets: base.safeInsets, customization: pinned)
+        let box = p.frame(of: .faceButtons)
+        XCTAssertEqual(box.maxX, base.size.width, accuracy: 0.01)
+        XCTAssertEqual(box.maxY, base.size.height, accuracy: 0.01)
+        let back = p.moving(.faceButtons, by: -50, 0)
+        let b = TouchControllerLayout(size: base.size, safeInsets: base.safeInsets, customization: back).frame(of: .faceButtons)
+        XCTAssertEqual(b.maxX, base.size.width - 50, accuracy: 0.01, "moves back immediately, no dead travel")
+    }
+
+    func testMovedStickSpawnsNearItsNewSpot() {
+        let custom = phone.moving(.leftStick, by: 200, -40)
+        let layout = TouchControllerLayout(size: phone.size, safeInsets: phone.safeInsets, customization: custom)
+        let c = layout.element(.stick(.left))!.center
+        XCTAssertEqual(layout.hit(CGPoint(x: c.x + 20, y: c.y)), .stick(.left))
+        XCTAssertEqual(layout.group(at: c), .leftStick)
+    }
+
+    func testScaleGrowsControlsAndRoundTripsThroughJSON() throws {
+        var custom = TouchLayoutCustomization.standard
+        custom.scale = 1.3
+        custom.offsets[TouchControlGroup.dpad.rawValue] = Vec2(x: 0.05, y: -0.1)
+        let big = TouchControllerLayout(size: phone.size, safeInsets: phone.safeInsets, customization: custom)
+        XCTAssertEqual(big.element(.button(.a))!.frame.width, phone.element(.button(.a))!.frame.width * 1.3, accuracy: 0.01)
+        for el in big.elements {
+            XCTAssertTrue(CGRect(origin: .zero, size: phone.size).contains(el.frame), "\(el.kind) off screen")
+        }
+        let decoded = try JSONDecoder().decode(TouchLayoutCustomization.self, from: JSONEncoder().encode(custom))
+        XCTAssertEqual(decoded, custom)
+        XCTAssertFalse(decoded.isStandard)
+        XCTAssertTrue(TouchLayoutCustomization.standard.isStandard)
+    }
 }
